@@ -27,7 +27,7 @@ flowchart LR
     U(["🧑 Người dân"]) -->|giọng nói| T1["WebRTC<br/>SmallWebRTC"]
     T1 --> VAD["Silero VAD<br/>+ smart-turn"]
     VAD --> STT["OpenAI STT<br/>gpt-4o-transcribe · vi"]
-    STT --> LLM["OpenAI LLM<br/>gpt-5.5 · reasoning none"]
+    STT --> LLM["OpenAI LLM<br/>gpt-4.1-mini"]
     LLM <-->|search_knowledge| KB[("📚 knowledge/faq.md<br/>22 mục · KB_BACKEND")]
     LLM --> TTS["OpenAI TTS<br/>gpt-realtime-2.1-mini · marin"]
     TTS --> T2["WebRTC"] -->|giọng nói| U
