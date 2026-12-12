@@ -42,6 +42,7 @@ from .transcript import TranscriptLogger
 async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig):
     session_id = uuid.uuid4().hex[:8]
     transcript = TranscriptLogger(session_id)
+    transcript.write_config(cfg.session_config())
     kb = build_knowledge_base(cfg)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
 

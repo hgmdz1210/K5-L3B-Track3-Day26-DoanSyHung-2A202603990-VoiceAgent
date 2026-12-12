@@ -114,3 +114,22 @@ def test_summary_never_leaks_api_key(base_env):
     rendered = repr(cfg) + str(cfg.summary())
     assert base_env["OPENAI_API_KEY"] not in rendered
     assert mask_secret("sk-replace_me") == "<chưa đặt>"
+
+
+def test_session_config_records_tuning_knobs_without_keys(base_env):
+    env = {
+        **base_env,
+        "LLM_MODEL": "gpt-5.5",
+        "LLM_REASONING_EFFORT": "none",
+        "VAD_STOP_SECS": "0.6",
+        "KB_BACKEND": "embedding",
+    }
+    cfg = load_config(env)
+    snap = cfg.session_config()
+    assert "gpt-5.5" in snap["llm"]
+    assert "reasoning=none" in snap["llm params"]
+    assert "stop_secs=0.6" in snap["vad"]
+    assert snap["kb search"].startswith("embedding")
+    text = repr(snap)
+    assert base_env["OPENAI_API_KEY"] not in text
+    assert "OPENAI_API_KEY" not in snap

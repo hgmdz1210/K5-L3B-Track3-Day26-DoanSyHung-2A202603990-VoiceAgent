@@ -157,6 +157,15 @@ class AgentConfig:
             },
         }
 
+    def session_config(self) -> dict[str, str]:
+        """Cấu hình của một phiên, ghi vào đầu transcript để biết phiên chạy cấu hình nào.
+
+        Giống summary() nhưng bỏ hẳn các dòng API key (kể cả bản đã che) và đường dẫn
+        tuyệt đối của file kiến thức (lộ thư mục máy cá nhân khi lưu làm bằng chứng).
+        """
+        key_names = set(API_KEY_ENV.values()) | {"knowledge"}
+        return {k: v for k, v in self.summary().items() if k not in key_names}
+
 
 # ---------------------------------------------------------------------- loading
 def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:

@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import PROJECT_ROOT
 
 LOG_DIR = PROJECT_ROOT / "logs"
+CONFIG_ROLE = "config"
 
 
 class TranscriptLogger:
@@ -31,6 +32,14 @@ class TranscriptLogger:
         }
         with self.path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    def write_config(self, config: dict[str, str]) -> None:
+        """Dòng đầu phiên: cấu hình đang chạy (model, VAD, KB...).
+
+        Để mỗi phiên đo tự chứng minh nó chạy cấu hình nào.
+        """
+        text = "; ".join(f"{k}={v}" for k, v in config.items())
+        self.write(CONFIG_ROLE, text, config=dict(config))
 
 
 def read_transcript(path: Path) -> list[dict]:

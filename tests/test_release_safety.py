@@ -94,3 +94,16 @@ def test_transcript_logger_writes_jsonl(tmp_path):
     rows = read_transcript(log.path)
     assert [r["role"] for r in rows] == ["user", "assistant"]
     assert rows[0]["text"] == "xin chào" and rows[1]["interrupted"] is False
+
+
+def test_transcript_config_row_is_first_and_ignored_by_latency(tmp_path):
+    from voice_agent.latency import latencies_from_records
+
+    log = TranscriptLogger("cfg1", log_dir=tmp_path)
+    log.write_config({"llm": "openai:gpt-5.5", "vad": "stop_secs=0.6, confidence=0.8"})
+    log.write("latency", "1.000", latency_s=1.0)
+    rows = read_transcript(log.path)
+    assert rows[0]["role"] == "config"
+    assert rows[0]["config"]["llm"] == "openai:gpt-5.5"
+    assert "llm=openai:gpt-5.5" in rows[0]["text"]
+    assert latencies_from_records(rows) == [1.0]
