@@ -31,3 +31,7 @@ Thumbs.db
 
 # Cache vector embedding (bonus A) — sinh lại được, không commit
 knowledge/*.embeddings.json
+
+# Tài liệu làm việc cá nhân (kế hoạch), không nộp
+docs/superpowers/
+.superpowers/
