@@ -15,6 +15,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 LLM_PROVIDERS = ("openai", "anthropic")
 STT_PROVIDERS = ("openai", "deepgram")
 TTS_PROVIDERS = ("openai", "cartesia")
+# "" = không gửi (model không có chế độ suy luận, vd gpt-4.1). Voice nên dùng mức thấp nhất
+# model cho phép: gpt-5.5 nhận "none"; một số model chỉ nhận từ "low".
+REASONING_EFFORTS = ("", "none", "minimal", "low", "medium", "high", "xhigh")
 
 # Provider -> biến môi trường chứa API key.
 API_KEY_ENV = {
@@ -56,6 +59,7 @@ class AgentConfig:
     llm_base_url: str = ""
     llm_temperature: float = 0.3
     llm_max_tokens: int = 300
+    llm_reasoning_effort: str = ""
 
     stt_provider: str = "openai"
     stt_model: str = ""
@@ -91,6 +95,9 @@ class AgentConfig:
         _check_choice(errors, "LLM_PROVIDER", self.llm_provider, LLM_PROVIDERS)
         _check_choice(errors, "STT_PROVIDER", self.stt_provider, STT_PROVIDERS)
         _check_choice(errors, "TTS_PROVIDER", self.tts_provider, TTS_PROVIDERS)
+        _check_choice(
+            errors, "LLM_REASONING_EFFORT", self.llm_reasoning_effort, REASONING_EFFORTS
+        )
         _check_range(errors, "LLM_TEMPERATURE", self.llm_temperature, 0.0, 2.0)
         _check_range(errors, "LLM_MAX_TOKENS", self.llm_max_tokens, 16, 4096)
         _check_range(errors, "TTS_SPEED", self.tts_speed, 0.25, 1.5)
@@ -121,7 +128,8 @@ class AgentConfig:
             "knowledge": str(self.knowledge_path),
             "llm": f"{self.llm_provider}:{self.model_for('llm') or 'default'}"
             + (f" @ {self.llm_base_url}" if self.llm_base_url else ""),
-            "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}",
+            "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}"
+            + (f", reasoning={self.llm_reasoning_effort}" if self.llm_reasoning_effort else ""),
             "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}",
             "tts": f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
             f"voice={self.tts_voice} speed={self.tts_speed}",
@@ -164,6 +172,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         llm_base_url=get("LLM_BASE_URL"),
         llm_temperature=_parse(errors, "LLM_TEMPERATURE", get("LLM_TEMPERATURE", "0.3"), float),
         llm_max_tokens=_parse(errors, "LLM_MAX_TOKENS", get("LLM_MAX_TOKENS", "300"), int),
+        llm_reasoning_effort=get("LLM_REASONING_EFFORT").lower(),
         stt_provider=get("STT_PROVIDER", "openai").lower() or "openai",
         stt_model=get("STT_MODEL"),
         tts_provider=get("TTS_PROVIDER", "openai").lower() or "openai",

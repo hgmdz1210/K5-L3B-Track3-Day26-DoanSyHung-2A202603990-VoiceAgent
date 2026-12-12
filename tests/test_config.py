@@ -34,11 +34,19 @@ def test_placeholder_key_counts_as_missing(base_env):
         ("VAD_CONFIDENCE", "1.5"),
         ("LLM_PROVIDER", "unknown"),
         ("STT_PROVIDER", "whisper-local"),
+        ("LLM_REASONING_EFFORT", "max"),
     ],
 )
 def test_out_of_range_or_unknown_values_rejected(base_env, name, value):
     with pytest.raises(ConfigError, match=name):
         load_config({**base_env, name: value}).validate()
+
+
+@pytest.mark.parametrize(("raw", "expected"), [("", ""), ("none", "none"), ("LOW", "low")])
+def test_reasoning_effort_is_optional(base_env, raw, expected):
+    cfg = load_config({**base_env, "LLM_REASONING_EFFORT": raw})
+    cfg.validate()
+    assert cfg.llm_reasoning_effort == expected
 
 
 def test_non_numeric_value_is_a_config_error(base_env):

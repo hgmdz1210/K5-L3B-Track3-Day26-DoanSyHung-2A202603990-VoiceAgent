@@ -50,21 +50,26 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         model=cfg.model_for("llm"),
         system_instruction=system_instruction,
         temperature=cfg.llm_temperature,
-        max_tokens=cfg.llm_max_tokens,
     )
     if cfg.llm_provider == "openai":
         from pipecat.services.openai.llm import OpenAILLMService
 
+        # max_completion_tokens: gpt-5.x trở lên trả HTTP 400 với max_tokens; gpt-4.1 nhận cả hai.
+        extra = (
+            {"reasoning_effort": cfg.llm_reasoning_effort} if cfg.llm_reasoning_effort else {}
+        )
         return OpenAILLMService(
             **_drop_empty(api_key=cfg.api_key("openai"), base_url=cfg.llm_base_url),
-            settings=OpenAILLMService.Settings(**common),
+            settings=OpenAILLMService.Settings(
+                **common, max_completion_tokens=cfg.llm_max_tokens, extra=extra
+            ),
         )
     if cfg.llm_provider == "anthropic":
         from pipecat.services.anthropic.llm import AnthropicLLMService
 
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
-            settings=AnthropicLLMService.Settings(**common),
+            settings=AnthropicLLMService.Settings(**common, max_tokens=cfg.llm_max_tokens),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 

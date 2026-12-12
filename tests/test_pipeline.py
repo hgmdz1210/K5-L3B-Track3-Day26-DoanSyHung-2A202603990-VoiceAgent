@@ -57,6 +57,27 @@ def test_openai_compatible_base_url(base_env):
     assert "localhost:11434" in str(llm._client.base_url)
 
 
+def _openai_request(cfg):
+    """Tham số thật mà Pipecat sẽ gửi lên Chat Completions (không gọi mạng)."""
+    return build_llm(cfg, "x").build_chat_completion_params({"messages": []})
+
+
+def test_openai_llm_sends_max_completion_tokens_not_max_tokens(base_env):
+    # gpt-5.x / gpt-6.x từ chối max_tokens (HTTP 400); gpt-4.1 nhận cả hai.
+    params = _openai_request(load_config({**base_env, "LLM_MAX_TOKENS": "200"}))
+    assert params["max_completion_tokens"] == 200
+    assert not isinstance(params.get("max_tokens"), int)
+    assert "reasoning_effort" not in params
+
+
+def test_openai_llm_passes_reasoning_effort(base_env):
+    cfg = load_config({**base_env, "LLM_MODEL": "gpt-5.5", "LLM_REASONING_EFFORT": "none"})
+    params = _openai_request(cfg)
+    assert params["model"] == "gpt-5.5"
+    assert params["reasoning_effort"] == "none"
+    assert params["temperature"] == cfg.llm_temperature
+
+
 def test_tool_registers_on_llm(base_env):
     from voice_agent.knowledge import KnowledgeBase
 
