@@ -90,7 +90,8 @@ class EmbeddingKnowledgeBase(KnowledgeBase):
 def openai_embedder(api_key: str, model: str) -> Embedder:
     from openai import OpenAI
 
-    client = OpenAI(api_key=api_key)
+    # Lỗi nhanh (mặc định SDK chờ tới 600 s, thử lại 2 lần) để quay về tìm từ khoá kịp lượt nói.
+    client = OpenAI(api_key=api_key, timeout=5.0, max_retries=1)
 
     def embed(texts: list[str]) -> list[list[float]]:
         response = client.embeddings.create(model=model, input=texts)

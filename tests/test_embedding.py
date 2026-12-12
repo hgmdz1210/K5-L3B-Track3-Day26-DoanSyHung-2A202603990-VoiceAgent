@@ -96,3 +96,21 @@ def test_build_falls_back_to_keyword_when_embedding_fails(base_env):
     cfg = load_config({**base_env, "KB_BACKEND": "embedding"})
     kb = build_knowledge_base(cfg, embedder=broken)
     assert type(kb) is KnowledgeBase
+
+
+def test_openai_embedder_fails_fast(monkeypatch):
+    # Mạng treo thì phải lỗi nhanh để quay về tìm từ khoá, không bắt người dùng chờ.
+    import openai
+
+    from voice_agent.embedding import openai_embedder
+
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(openai, "OpenAI", FakeClient)
+    openai_embedder("sk-test", "text-embedding-3-small")
+    assert captured["timeout"] <= 10
+    assert captured["max_retries"] <= 1

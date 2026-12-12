@@ -112,3 +112,34 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+async def test_tool_handler_does_not_block_event_loop(base_env):
+    """KB embedding gọi API đồng bộ; handler không được làm đứng pipeline âm thanh."""
+    import asyncio
+    import time
+
+    class SlowKB:
+        def search(self, query, top_k=3, min_score=0.0):
+            time.sleep(0.3)  # như một lần gọi API embedding
+            return []
+
+    ticks = 0
+
+    async def audio_loop():
+        nonlocal ticks
+        while True:
+            await asyncio.sleep(0.05)
+            ticks += 1
+
+    class Params:
+        arguments = {"query": "x"}
+
+        @staticmethod
+        async def result_callback(result):
+            pass
+
+    task = asyncio.create_task(audio_loop())
+    await make_knowledge_handler(SlowKB(), load_config(base_env))(Params())
+    task.cancel()
+    assert ticks >= 3
