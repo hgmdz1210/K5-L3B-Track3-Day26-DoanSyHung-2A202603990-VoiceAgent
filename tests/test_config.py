@@ -49,6 +49,28 @@ def test_reasoning_effort_is_optional(base_env, raw, expected):
     assert cfg.llm_reasoning_effort == expected
 
 
+def test_kb_backend_rejects_unknown(base_env):
+    with pytest.raises(ConfigError, match="KB_BACKEND"):
+        load_config({**base_env, "KB_BACKEND": "bm25"}).validate()
+
+
+def test_embedding_backend_requires_openai_key(base_env):
+    env = {
+        **base_env,
+        "KB_BACKEND": "embedding",
+        "LLM_PROVIDER": "anthropic",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "STT_PROVIDER": "deepgram",
+        "DEEPGRAM_API_KEY": "dg-test",
+        "TTS_PROVIDER": "cartesia",
+        "CARTESIA_API_KEY": "ck-test",
+        "TTS_VOICE": "71a7ad14-091c-4e8e-a314-022ece01c121",
+        "OPENAI_API_KEY": "",
+    }
+    with pytest.raises(ConfigError, match="OPENAI_API_KEY"):
+        load_config(env).validate()
+
+
 def test_non_numeric_value_is_a_config_error(base_env):
     with pytest.raises(ConfigError, match="LLM_MAX_TOKENS"):
         load_config({**base_env, "LLM_MAX_TOKENS": "nhiều"})

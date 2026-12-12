@@ -28,3 +28,6 @@ logs/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Cache vector embedding (bonus A) — sinh lại được, không commit
+knowledge/*.embeddings.json
