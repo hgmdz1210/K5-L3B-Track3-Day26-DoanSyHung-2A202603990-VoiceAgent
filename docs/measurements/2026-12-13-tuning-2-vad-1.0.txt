@@ -1,0 +1,23 @@
+# Tuning #2: VAD_STOP_SECS=1.0 (đặt bằng $env:VAD_STOP_SECS = "1.0" trước voice-agent run), còn lại như #0
+# File: logs/transcript-d13ad2d3.jsonl (session d13ad2d3), đo ngày 13/12/2026
+
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Làm căn cước cho bé 3 tuổi có phải lên công an không?
+  latency   5.712 s
+  assistant Trẻ dưới 6 tuổi không phải đến cơ quan công an và không phải lấy sinh trắc học khi làm căn cước. Người đại diện hợp pháp có thể nộp hồ sơ qua ứng dụng VNeID hoặc Cổng Dịch vụ công. Bạn không cần đưa bé 3 tuổi đến công an nhé.
+  user      Đăng ký tạm trú mất mấy ngày?
+  latency   4.409 s
+  assistant Đăng ký tạm trú được giải quyết trong 3 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ. Nếu hồ sơ không hợp lệ, cơ quan sẽ trả lời bằng văn bản và nêu rõ lý do. Bạn cần chuẩn bị đầy đủ giấy tờ để thủ tục nhanh chóng nhé.
+  user      Tổng đài dịch vụ công số mấy?
+  latency   4.992 s
+  assistant Tổng đài hỗ trợ của Cổng Dịch vụ công quốc gia là 1800 1096. Nếu bạn cần hỗ trợ về ứng dụng VNeID, có thể gọi số 1900 0368 nhé.
+  user      Giá vàng hôm nay bao nhiêu?
+  latency   3.772 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi về thủ tục hành chính hoặc dịch vụ công khác nhé.
+  user      Cho em hỏi là em mới chuyển nhà trọ thì bao lâu phải đăng ký tạm trú ạ?
+  latency   5.671 s
+  assistant Khi bạn đến sống ở chỗ ở hợp pháp ngoài xã, phường nơi đã đăng ký thường trú từ 30 ngày trở lên thì phải đăng ký tạm trú. Bạn nên làm thủ tục đăng ký trong thời gian này để đúng quy định nhé.
+
+$ voice-agent latency logs/transcript-d13ad2d3.jsonl
+Số lượt: 5 | Trung bình: 4.91s | p90: 5.71s | Max: 5.71s
