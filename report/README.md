@@ -23,6 +23,7 @@ Link video: https://drive.google.com/file/d/1dM9dPXPMze9dAUpQcLlLjs9picyaoI6V/vi
 | Claude Code (Anthropic) | Soạn `eval/questions.json` và chỉnh heading KB để tăng retrieval accuracy |
 | Claude Code (Anthropic) | Code và test: hỗ trợ model gpt-5.x (`max_completion_tokens`, `LLM_REASONING_EFFORT`), bonus C (đo latency), A (embedding), D (xử lý im lặng) |
 | Claude Code (Anthropic) | Soạn khung và các phần mô tả của `ARCHITECTURE.md`, `docs/EVALUATION.md`, `README.md` |
+| Claude Code (Anthropic) | Hướng dẫn quy trình tuning và đánh giá; đọc transcript trong `logs/` và log terminal của các phiên tôi tự nói để điền bảng, tính latency bằng `voice-agent latency`, viết kết luận và phân tích lỗi; thêm dòng cấu hình vào đầu transcript để kiểm chứng mỗi phiên chạy cấu hình nào |
 
 Số liệu latency, kết quả hỏi bằng giọng nói, transcript và video do tôi tự đo và tự quay. Số đo
 retrieval offline và so sánh keyword / embedding lấy từ output thật của `voice-agent eval`
