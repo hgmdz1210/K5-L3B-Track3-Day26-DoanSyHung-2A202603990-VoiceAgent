@@ -158,7 +158,7 @@ voice-agent latency logs/transcript-*.jsonl   # số lượt, trung bình, p90, 
 | Agent | `AGENT_NAME`, `AGENT_PERSONA`, `AGENT_GREETING`, `AGENT_LANGUAGE` | Tên, tính cách, câu chào, ngôn ngữ |
 | Kiến thức | `KNOWLEDGE_PATH`, `KB_TOP_K`, `KB_MIN_SCORE`, `KB_BACKEND` (`keyword`/`embedding`), `KB_EMBED_MODEL` | File tài liệu, số kết quả, ngưỡng "tìm thấy", cách tìm (embedding gọi OpenAI, phải dò lại ngưỡng) |
 | LLM | `LLM_PROVIDER` (`openai`/`anthropic`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS`, `LLM_REASONING_EFFORT` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…). `LLM_REASONING_EFFORT` chỉ cho model có suy luận (gpt-5.x trở lên), để trống với gpt-4.1 |
-| STT | `STT_PROVIDER` (`openai`/`deepgram`), `STT_MODEL` | Nhận dạng giọng nói |
+| STT | `STT_PROVIDER` (`openai`/`deepgram`), `STT_MODEL`, `STT_PROMPT` | Nhận dạng giọng nói; `STT_PROMPT` (chỉ OpenAI) là ngữ cảnh giúp nhận đúng tiếng Việt và từ riêng |
 | TTS | `TTS_PROVIDER` (`openai`/`cartesia`), `TTS_MODEL`, `TTS_VOICE`, `TTS_SPEED`, `TTS_INSTRUCTIONS` | Giọng đọc |
 | Turn-taking | `VAD_STOP_SECS`, `VAD_CONFIDENCE`, `ALLOW_INTERRUPTIONS`, `IDLE_TIMEOUT_SECS` | Khi nào coi là nói xong, có cho ngắt lời không, im lặng bao lâu thì hỏi lại (0 = tắt) |
 

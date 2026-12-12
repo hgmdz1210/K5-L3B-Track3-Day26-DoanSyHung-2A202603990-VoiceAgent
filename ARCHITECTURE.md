@@ -54,10 +54,10 @@ LLM → TTS → transport.output → assistant aggregator`. Observer latency và
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| 🎙️ STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Một key OpenAI cho cả pipeline; hỗ trợ tiếng Việt |
+| 🎙️ STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi`, `STT_PROMPT` (ngữ cảnh: VNeID, căn cước, tạm trú, Cổng Dịch vụ công…) | Một key OpenAI cho cả pipeline. Phiên thử đầu tiên (môi trường ồn) STT phiên âm tiếng ho, tiếng động thành tiếng Thái, Nhật, Lào và viết sai "VNIID"; STT nhận dạng từng đoạn VAD riêng lẻ nên đoạn ngắn thiếu ngữ cảnh. `STT_PROMPT` cho model biết đang nghe tiếng Việt về thủ tục hành chính; thử với cùng một đoạn audio: không prompt ra "VNEID", có prompt ra "VNeID" |
 | 🧠 LLM | OpenAI `gpt-5.5` | `temperature=0.3`, `max_completion_tokens=300`, `reasoning_effort=none` | Model mạnh nhất trên key còn gọi tool được qua Chat Completions với tốc độ gần `gpt-4.1` (đo API ngày 12/12/2026: token đầu 1,03–1,26 s). `gpt-6.2-sol`, `gpt-6.3-astra` bắt buộc bật suy luận nên không dùng tool được. So với baseline `gpt-4.1-mini`: TODO (kết luận từ mục 4) |
 | 🔊 TTS | OpenAI `gpt-realtime-2.1-mini` | `voice=marin`, `speed=1.0`, `TTS_INSTRUCTIONS` đọc tiếng Việt giọng ấm | Mặc định của starter, streaming nên phát ngay câu đầu |
-| ⏱️ VAD / turn-taking | Silero + smart-turn | `stop_secs=0.2`, `confidence=0.7`, `ALLOW_INTERRUPTIONS=true`, `IDLE_TIMEOUT_SECS=15` | Mặc định Pipecat khuyến nghị; giá trị chốt: TODO (sau tuning mục 4) |
+| ⏱️ VAD / turn-taking | Silero + smart-turn | `stop_secs=0.2`, `confidence=0.8`, `ALLOW_INTERRUPTIONS=true`, `IDLE_TIMEOUT_SECS=15` | `stop_secs` theo mặc định Pipecat khuyến nghị; `confidence` nâng từ 0.7 lên 0.8 vì phiên thử đầu có 5 lượt rác do VAD bắt tiếng ồn. Giá trị chốt: TODO (sau tuning mục 4) |
 | 📚 Knowledge base | 22 mục từ Luật Cư trú, Luật Căn cước, Cổng DVC | `KB_BACKEND=keyword`, `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm từ khoá đạt 96% (26/27) trên eval; embedding chỉ đạt 81% (xem mục 7) |
 
 Model mới (gpt-5.x trở lên) từ chối `max_tokens` (HTTP 400) nên
@@ -130,8 +130,8 @@ Kết luận cấu hình chốt và trade-off: TODO
   `gpt-realtime-2.1-mini`, embedding (bonus A) `text-embedding-3-small`.
 - Cài đặt và chạy: `python -m pip install -e ".[dev]"`, `voice-agent check --online`,
   `voice-agent run`, mở <http://localhost:7860/client>, dùng tai nghe.
-- Cấu hình chốt: `.env.example` + `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none`,
-  `IDLE_TIMEOUT_SECS=15` (thay đổi sau tuning ghi ở mục 4).
+- Baseline tuning: `.env.example` (đã gồm `STT_PROMPT`, `VAD_CONFIDENCE=0.8`). Cấu hình chốt:
+  `.env.example` + thay đổi chọn ở mục 4.
 - Kiểm tra offline: `ruff check . && pytest -q` (91 test), `voice-agent eval` (96%, 26/27).
 - Mạng khi đo latency: TODO (loại kết nối, tốc độ); server chạy local trên cùng máy.
 

@@ -143,3 +143,15 @@ async def test_tool_handler_does_not_block_event_loop(base_env):
     await make_knowledge_handler(SlowKB(), load_config(base_env))(Params())
     task.cancel()
     assert ticks >= 3
+
+
+def test_stt_prompt_is_sent_to_openai_stt(base_env):
+    # Prompt ngữ cảnh tiếng Việt giúp STT không "bịa" sang tiếng Thái/Lào với đoạn âm thanh ngắn.
+    prompt = "Hỏi đáp tiếng Việt về VNeID, căn cước, tạm trú."
+    stt = build_stt(load_config({**base_env, "STT_PROMPT": prompt}))
+    assert stt._settings.prompt == prompt
+
+
+def test_stt_prompt_omitted_when_empty(base_env):
+    # Hành vi cũ giữ nguyên: không đặt STT_PROMPT thì không gửi prompt.
+    assert build_stt(load_config(base_env))._settings.prompt is None

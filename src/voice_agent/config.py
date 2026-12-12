@@ -66,6 +66,7 @@ class AgentConfig:
 
     stt_provider: str = "openai"
     stt_model: str = ""
+    stt_prompt: str = ""  # ngữ cảnh/từ vựng cho STT OpenAI; rỗng = không gửi
 
     tts_provider: str = "openai"
     tts_model: str = ""
@@ -143,7 +144,8 @@ class AgentConfig:
             + (f" @ {self.llm_base_url}" if self.llm_base_url else ""),
             "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}"
             + (f", reasoning={self.llm_reasoning_effort}" if self.llm_reasoning_effort else ""),
-            "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}",
+            "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}"
+            + (" (có STT_PROMPT)" if self.stt_prompt else ""),
             "tts": f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
             f"voice={self.tts_voice} speed={self.tts_speed}",
             "vad": f"stop_secs={self.vad_stop_secs}, confidence={self.vad_confidence}",
@@ -191,6 +193,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         llm_reasoning_effort=get("LLM_REASONING_EFFORT").lower(),
         stt_provider=get("STT_PROVIDER", "openai").lower() or "openai",
         stt_model=get("STT_MODEL"),
+        stt_prompt=get("STT_PROMPT"),
         tts_provider=get("TTS_PROVIDER", "openai").lower() or "openai",
         tts_model=get("TTS_MODEL"),
         tts_voice=get("TTS_VOICE", "marin"),
