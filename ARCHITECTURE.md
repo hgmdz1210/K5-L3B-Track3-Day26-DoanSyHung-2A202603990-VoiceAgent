@@ -55,9 +55,9 @@ LLM → TTS → transport.output → assistant aggregator`. Observer latency và
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
 | 🎙️ STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi`, `STT_PROMPT` (ngữ cảnh: VNeID, căn cước, tạm trú, Cổng Dịch vụ công…) | Một key OpenAI cho cả pipeline. Phiên thử đầu tiên (môi trường ồn) STT phiên âm tiếng ho, tiếng động thành tiếng Thái, Nhật, Lào và viết sai "VNIID"; STT nhận dạng từng đoạn VAD riêng lẻ nên đoạn ngắn thiếu ngữ cảnh. `STT_PROMPT` cho model biết đang nghe tiếng Việt về thủ tục hành chính; thử với cùng một đoạn audio: không prompt ra "VNEID", có prompt ra "VNeID" |
-| 🧠 LLM | OpenAI `gpt-5.5` | `temperature=0.3`, `max_completion_tokens=300`, `reasoning_effort=none` | Model mạnh nhất trên key còn gọi tool được qua Chat Completions với tốc độ gần `gpt-4.1` (đo API ngày 12/12/2026: token đầu 1,03–1,26 s). `gpt-6.2-sol`, `gpt-6.3-astra` bắt buộc bật suy luận nên không dùng tool được. So với baseline `gpt-4.1-mini`: TODO (kết luận từ mục 4) |
+| 🧠 LLM | OpenAI `gpt-4.1-mini` | `temperature=0.3`, `max_completion_tokens=300` | Tuning #3 thử `gpt-5.5` (`reasoning_effort=none`): cũng đúng 5/5, câu trả lời đầy đủ hơn, latency 4.48 s so với 4.64 s, chênh lệch nằm trong mức dao động giữa các phiên. Không đáng chi phí cao hơn nên giữ `gpt-4.1-mini`. `gpt-6.2-sol`, `gpt-6.3-astra` bắt buộc bật suy luận nên không gọi tool được qua Chat Completions. Đổi model bằng `LLM_MODEL` (+ `LLM_REASONING_EFFORT` cho dòng gpt-5) |
 | 🔊 TTS | OpenAI `gpt-realtime-2.1-mini` | `voice=marin`, `speed=1.0`, `TTS_INSTRUCTIONS` đọc tiếng Việt giọng ấm | Mặc định của starter, streaming nên phát ngay câu đầu |
-| ⏱️ VAD / turn-taking | Silero + smart-turn | `stop_secs=0.2`, `confidence=0.8`, `ALLOW_INTERRUPTIONS=true`, `IDLE_TIMEOUT_SECS=15` | `stop_secs` theo mặc định Pipecat khuyến nghị; `confidence` nâng từ 0.7 lên 0.8 vì phiên thử đầu có 5 lượt rác do VAD bắt tiếng ồn. Giá trị chốt: TODO (sau tuning mục 4) |
+| ⏱️ VAD / turn-taking | Silero + smart-turn | `stop_secs=0.2`, `confidence=0.8`, `ALLOW_INTERRUPTIONS=true`, `IDLE_TIMEOUT_SECS=15` | `stop_secs` theo mặc định Pipecat khuyến nghị; `confidence` nâng từ 0.7 lên 0.8 vì phiên thử đầu có 5 lượt rác do VAD bắt tiếng ồn. Giữ `stop_secs=0.2` sau tuning: 0.6 và 1.0 làm mỗi lượt chờ lâu hơn mà không cải thiện độ đúng (mục 4) |
 | 📚 Knowledge base | 22 mục từ Luật Cư trú, Luật Căn cước, Cổng DVC | `KB_BACKEND=keyword`, `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm từ khoá đạt 96% (26/27) trên eval; embedding chỉ đạt 81% (xem mục 7) |
 
 Model mới (gpt-5.x trở lên) từ chối `max_tokens` (HTTP 400) nên
@@ -111,7 +111,38 @@ cấu hình một phiên.
 | 3 | `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none` | 4.48 | 1 | 5/5 | p90 5.38 s. Cấu hình xác nhận từ dòng `config` đầu transcript. Câu trả lời đầy đủ hơn nhưng vẫn bám tài liệu (chi tiết thêm như "tạm trú tối đa 2 năm" có trong `faq.md`). Câu 5 bị tách "Cho em hỏi là" nhưng bot chưa nói nên vẫn đúng. Bằng chứng: `docs/measurements/2026-12-13-tuning-3-gpt-5.5.txt` |
 | 4 | `KB_BACKEND=embedding`, `KB_MIN_SCORE=0.4` | 4.50 | 1 | 5/5 | p90 5.53 s. Với 5 câu này embedding tìm đúng mục như keyword (điểm cao hơn, ~0.67), nhưng mỗi lượt tốn thêm 1 lần gọi API embedding; trên 27 câu offline embedding kém hơn (81% so với 96%, bonus A). Câu 5 bị tách "Cho em hỏi là" như #1, #3. Bằng chứng: `docs/measurements/2026-12-13-tuning-4-embedding.txt` |
 
-Kết luận cấu hình chốt và trade-off: TODO
+Mọi cấu hình được đo trên cùng máy, cùng mạng và cùng 5 câu hỏi (#0 ngày 12/12, #1–#4 ngày
+13/12/2026). Mỗi dòng
+là một phiên; số liệu gốc nằm trong `docs/measurements/`.
+
+**Cấu hình chốt: baseline #0** (`gpt-4.1-mini`, `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.8`,
+`STT_PROMPT`, `KB_BACKEND=keyword`), đúng như `.env.example`.
+
+- **Latency không phân định được thắng thua.** Trung bình các cấu hình nằm trong khoảng
+  4.48–5.12 s, chênh lệch tối đa 0.64 s, trong khi ngay trong một phiên latency từng câu đã
+  dao động hơn 1 s (baseline: 3.54–6.52 s). Với 5 câu mỗi cấu hình, không có cấu hình nào
+  nhanh hơn baseline một cách đáng tin.
+- **Độ đúng như nhau:** cả 5 cấu hình đều trả lời đúng 5/5, kể cả câu ngoài phạm vi (từ chối
+  đúng).
+- **VAD (#1, #2):** tăng `stop_secs` làm mỗi lượt chờ chốt lâu hơn: từ lúc ngừng nói đến lúc
+  chốt lượt (gồm VAD, smart-turn và STT) là khoảng 1.9 s ở mọi câu với 1.0, so với 1.0–1.7 s
+  trung bình với 0.2 (tính từ mốc thời gian trong transcript). 0.6 vẫn bị tách câu ngập ngừng; chỉ 1.0 là không tách. Việc tách
+  câu 5 ("Cho em hỏi là" thành lượt riêng) xảy ra ở cả 0.2 (#3, #4) và 0.6 (#1), nhưng không
+  xảy ra ở baseline #0, nên nó phụ thuộc vào độ dài lúc người nói ngập ngừng nhiều hơn là vào
+  `stop_secs`. Cả 3 lần tách đều vô hại: phần sau đến trước khi bot kịp nói, LLM bị huỷ và chạy
+  lại với câu đầy đủ, nên câu trả lời vẫn đúng. Trade-off: 1.0 an toàn hơn cho người nói chậm,
+  nhưng câu hỏi ngắn nào cũng chậm thêm gần 1 s.
+- **LLM (#3):** `gpt-5.5` trả lời đầy đủ hơn mà vẫn bám tài liệu, nhưng không nhanh hơn rõ rệt
+  và đắt hơn. Với bộ FAQ ngắn này `gpt-4.1-mini` là đủ.
+- **Retrieval (#4):** embedding tìm đúng mục cho cả 5 câu (điểm cao hơn, khoảng 0.67), nhưng
+  mỗi lượt tốn thêm một lần gọi API embedding, và trên 27 câu đo offline embedding kém hơn
+  keyword (81% so với 96%, mục 7 bonus A). Giữ keyword.
+- **Nút thắt latency:** theo log Pipecat, mỗi lượt gồm khoảng 1–1.7 s để chốt lượt (VAD,
+  smart-turn, STT), khoảng 0.6–0.9 s đến token đầu của LLM ở lần gọi tool, thêm một lần gọi
+  LLM nữa sau khi có kết quả tool (lại 0.6–0.9 s), và khoảng 0.4–0.7 s để TTS ra tiếng đầu. Hai lần gọi LLM mỗi câu
+  (gọi tool, rồi trả lời) là phần lớn nhất. Muốn nhanh hơn nữa phải đổi kiến trúc (ví dụ
+  nhồi sẵn tài liệu vào prompt để bỏ bước gọi tool, hoặc dùng speech-to-speech), không phải
+  chỉnh tham số.
 
 ## 5. Failure policy
 
@@ -126,13 +157,13 @@ Kết luận cấu hình chốt và trade-off: TODO
 ## 6. Reproducibility
 
 - Python 3.12.10 · `pipecat-ai` 1.18.0 · `openai` 3.68.0 · Windows 11 (10.0.26300).
-- Model: STT `gpt-4o-transcribe`, LLM `gpt-5.5` (`reasoning_effort=none`), TTS
+- Model: STT `gpt-4o-transcribe`, LLM `gpt-4.1-mini` (tuning #3 thử thêm `gpt-5.5`), TTS
   `gpt-realtime-2.1-mini`, embedding (bonus A) `text-embedding-3-small`.
 - Cài đặt và chạy: `python -m pip install -e ".[dev]"`, `voice-agent check --online`,
   `voice-agent run`, mở <http://localhost:7860/client>, dùng tai nghe.
 - Baseline tuning: `.env.example` (đã gồm `STT_PROMPT`, `VAD_CONFIDENCE=0.8`). Cấu hình chốt:
-  `.env.example` + thay đổi chọn ở mục 4.
-- Kiểm tra offline: `ruff check . && pytest -q` (91 test), `voice-agent eval` (96%, 26/27).
+  chính là baseline này (mục 4). Mỗi transcript ghi cấu hình của phiên ở dòng `config` đầu tiên.
+- Kiểm tra offline: `ruff check . && pytest -q` (95 test), `voice-agent eval` (96%, 26/27).
 - Mạng khi đo latency: TODO (loại kết nối, tốc độ); server chạy local trên cùng máy.
 
 ## 7. Bài nâng cao

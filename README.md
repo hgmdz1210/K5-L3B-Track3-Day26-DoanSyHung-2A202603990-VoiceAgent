@@ -83,8 +83,8 @@ sequenceDiagram
   công quốc gia: [`knowledge/faq.md`](knowledge/faq.md) (22 mục, có danh sách nguồn).
 - **Đánh giá:** [`eval/questions.json`](eval/questions.json) 27 câu (5 ngoài phạm vi), retrieval
   96% (26/27). Kết quả hỏi bằng giọng: [`docs/EVALUATION.md`](docs/EVALUATION.md).
-- **Kiến trúc và tuning:** [`ARCHITECTURE.md`](ARCHITECTURE.md). LLM `gpt-5.5` với
-  `LLM_REASONING_EFFORT=none`.
+- **Kiến trúc và tuning:** [`ARCHITECTURE.md`](ARCHITECTURE.md). Cấu hình chốt sau tuning
+  5 cấu hình: baseline `.env.example` (`gpt-4.1-mini`, VAD 0.2, tìm từ khoá).
 - **Bài nâng cao:** C (đo latency tự động, lệnh `voice-agent latency`), A (retrieval bằng
   embedding, `KB_BACKEND`), D (xử lý im lặng, `IDLE_TIMEOUT_SECS`). Chi tiết ở
   `ARCHITECTURE.md` mục 7.
