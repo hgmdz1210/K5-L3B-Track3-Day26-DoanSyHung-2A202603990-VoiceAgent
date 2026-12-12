@@ -49,6 +49,16 @@ def test_reasoning_effort_is_optional(base_env, raw, expected):
     assert cfg.llm_reasoning_effort == expected
 
 
+@pytest.mark.parametrize(("raw", "ok"), [("0", True), ("15", True), ("2", False), ("601", False)])
+def test_idle_timeout_range(base_env, raw, ok):
+    cfg = load_config({**base_env, "IDLE_TIMEOUT_SECS": raw})
+    if ok:
+        cfg.validate()
+    else:
+        with pytest.raises(ConfigError, match="IDLE_TIMEOUT_SECS"):
+            cfg.validate()
+
+
 def test_kb_backend_rejects_unknown(base_env):
     with pytest.raises(ConfigError, match="KB_BACKEND"):
         load_config({**base_env, "KB_BACKEND": "bm25"}).validate()

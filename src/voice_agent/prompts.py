@@ -16,6 +16,17 @@ NOT_FOUND_REPLY = {
 }
 
 
+# Bonus D: câu bot nói khi người dùng im lặng quá IDLE_TIMEOUT_SECS.
+IDLE_PROMPT = {
+    "vi": "Bạn còn câu hỏi nào không?",
+    "en": "Do you have any other questions?",
+}
+IDLE_GOODBYE = {
+    "vi": "Cảm ơn bạn đã trò chuyện. Hẹn gặp lại!",
+    "en": "Thanks for chatting. Goodbye!",
+}
+
+
 def build_system_prompt(cfg: AgentConfig) -> str:
     language = LANGUAGE_NAMES.get(cfg.language, cfg.language)
     not_found = NOT_FOUND_REPLY.get(cfg.language, NOT_FOUND_REPLY["en"])
