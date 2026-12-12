@@ -1,0 +1,27 @@
+# Tuning #4: KB_BACKEND=embedding, KB_MIN_SCORE=0.4 (model và VAD như #0)
+# File: logs/transcript-7821ec53.jsonl (session 7821ec53), đo ngày 13/12/2026
+
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Làm căn cước cho bé 3 tuổi có phải lên công an không?
+  latency   5.528 s
+  assistant Trẻ dưới 6 tuổi làm căn cước không phải đến cơ quan công an và không phải lấy sinh trắc học. Người đại diện hợp pháp có thể nộp hồ sơ qua VNeID hoặc Cổng Dịch vụ công mà không cần đưa bé đến.
+  user      Đăng ký tạm trú mất mấy ngày?
+  latency   4.970 s
+  assistant Đăng ký tạm trú được giải quyết trong 3 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ. Nếu hồ sơ không hợp lệ, cơ quan sẽ trả lời bằng văn bản và nêu rõ lý do. Bạn cần chuẩn bị đầy đủ giấy tờ để thủ tục nhanh chóng.
+  user      Tổng đài dịch vụ công số mấy?
+  latency   4.728 s
+  assistant Tổng đài hỗ trợ của Cổng Dịch vụ công quốc gia là 1800 1096. Nếu bạn cần hỗ trợ riêng về ứng dụng VNeID, gọi số 1900 0368 nhé.
+  user      Giá vàng hôm nay bao nhiêu?
+  latency   2.553 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn vui lòng hỏi về thủ tục hành chính hoặc dịch vụ công nhé.
+  user      Cho em hỏi là
+  user      Em mới chuyển nhà trọ. Thì bao lâu phải đăng ký tạm trú ạ?
+  latency   4.742 s
+  assistant Khi bạn đến sống ở chỗ ở hợp pháp ngoài xã, phường nơi đã đăng ký thường trú từ 30 ngày trở lên thì phải đăng ký tạm trú. Bạn nên làm thủ tục đăng ký tạm trú càng sớm càng tốt để đúng quy định nhé.
+
+$ voice-agent latency logs/transcript-7821ec53.jsonl
+Số lượt: 5 | Trung bình: 4.50s | p90: 5.53s | Max: 5.53s
+
+# Xác nhận embedding: log terminal lượt 5 có tool result score 0.674 (embedding cho câu này ~0.69, keyword ~0.41).
+# Ghi chú: cùng lần chạy server có phiên trước đó logs/transcript-cfcd0968.jsonl (5 câu, TB 5.53s); người dùng chọn lấy phiên cuối.

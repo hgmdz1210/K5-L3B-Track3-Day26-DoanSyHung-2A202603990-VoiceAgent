@@ -109,7 +109,7 @@ cấu hình một phiên.
 | 1 | `VAD_STOP_SECS=0.6` | 5.12 | 1 | 5/5 | p90 7.14 s. Chậm hơn baseline ~0.5 s/câu. Câu 5 vẫn bị tách: "Cho em hỏi là" thành một lượt riêng, phần sau nối vào trước khi bot kịp nói nên câu trả lời vẫn đúng, nhưng câu này chờ 7.14 s. Bằng chứng: `docs/measurements/2026-12-13-tuning-1-vad-0.6.txt` |
 | 2 | `VAD_STOP_SECS=1.0` | 4.91 | 0 | 5/5 | p90 5.71 s. Câu 5 có ngập ngừng vẫn là 1 lượt. Thời gian chờ chốt lượt đều ~1.9 s mọi câu, nên câu ngắn chậm hơn baseline. Bằng chứng: `docs/measurements/2026-12-13-tuning-2-vad-1.0.txt` |
 | 3 | `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none` | 4.21 | 1 | 5/5 | p90 4.87 s, ổn định nhất. LLM TTFB ~0.9 s. Câu trả lời đầy đủ hơn nhưng vẫn bám tài liệu (chi tiết thêm như "dưới 14 tuổi không bắt buộc", "tạm trú tối đa 2 năm" đều có trong `faq.md`). Câu 5 bị tách "Cho em hỏi là" như #1, nhưng bot chưa nói nên vẫn trả lời đúng. Bằng chứng: `docs/measurements/2026-12-13-tuning-3-gpt-5.5.txt` |
-| 4 | `KB_BACKEND=embedding`, `KB_MIN_SCORE=0.4` | TODO | TODO | TODO | TODO |
+| 4 | `KB_BACKEND=embedding`, `KB_MIN_SCORE=0.4` | 4.50 | 1 | 5/5 | p90 5.53 s. Với 5 câu này embedding tìm đúng mục như keyword (điểm cao hơn, ~0.67), nhưng mỗi lượt tốn thêm 1 lần gọi API embedding; trên 27 câu offline embedding kém hơn (81% so với 96%, bonus A). Câu 5 bị tách "Cho em hỏi là" như #1, #3. Bằng chứng: `docs/measurements/2026-12-13-tuning-4-embedding.txt` |
 
 Kết luận cấu hình chốt và trade-off: TODO
 
