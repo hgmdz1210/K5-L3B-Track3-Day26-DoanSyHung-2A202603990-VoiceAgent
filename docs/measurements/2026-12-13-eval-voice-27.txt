@@ -1,0 +1,108 @@
+# Đánh giá bằng giọng 27 câu eval/questions.json, cấu hình chốt (dòng config đầu mỗi transcript).
+# Người dùng chạy 3 phiên chính thức: câu 1-9, 10-18, 19-27.
+# Các phiên làm lại bị loại theo lựa chọn của người dùng: 6f8fc616 (1 câu), 6df3f507 (2 câu), a5d1354d (2 câu), bfef2a2a (câu 19-23, ngắt trước câu 24), 7388b2de (2 câu), a948a1db (4 câu).
+
+# Phiên a9cac73b
+# File: logs/transcript-a9cac73b.jsonl (session a9cac73b), đo ngày 13/12/2026
+
+  config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=openai:gpt-4o-transcribe (có STT_PROMPT); tts=openai:gpt-realtime-2.1-mini voice=marin speed=1.0; vad=stop_secs=0.2, confidence=0.8; interruptions=True; idle timeout=tắt
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Đăng nhập trang dịch vụ công bằng VNeID kiểu gì?
+  latency   5.061 s
+  assistant Bạn vào trang dichvucong.gov.vn, bấm Đăng nhập rồi chọn Đăng nhập bằng tài khoản VNeID dành cho công dân, sau đó xác thực theo hướng dẫn trên ứng dụng VNeID. Nếu không đăng nhập được, bạn mở ứng dụng VNeID vào Cài đặt, bật Đăng nhập trên website nhé.
+  user      Vào dịch vụ công bằng VNeID cứ? Báo lỗi.
+  latency   3.659 s
+  assistant Bạn vui lòng kiểm tra đã bật Đăng nhập trên website trong phần Cài đặt của ứng dụng VNeID chưa. Nếu vẫn lỗi, bạn thử xoá dữ liệu duyệt web hoặc dùng cửa sổ ẩn danh rồi đăng nhập lại nhé. Nếu còn vấn đề, bạn gọi tổng đài VNeID số 1900 0368 để được hỗ trợ.
+  user      Định danh định tử mức 2 thì làm ở chỗ nào vậy?
+  latency   5.810 s
+  assistant Bạn cần đến công an xã, phường hoặc nơi làm thẻ Căn cước gắn chip, mang theo thẻ và số điện thoại chính chủ để cán bộ chụp ảnh và lấy vân tay xác thực. Sau đó bạn sẽ được cấp tài khoản định danh mức 2 và nhận kết quả qua ứng dụng VNeID hoặc tin nhắn. Nếu đang làm thẻ Căn cước, bạn sẽ được cấp luôn tài khoản mức 2.
+  user      Tải app VNeID về rồi kích hoạt sao?
+  latency   4.924 s
+  assistant Bạn mở ứng dụng VNeID, nhập số định danh cá nhân trên thẻ Căn cước và số điện thoại đã đăng ký, bấm Gửi yêu cầu. Sau đó nhập mã OTP, đặt mật khẩu và passcode, trả lời câu hỏi bảo mật là hoàn tất kích hoạt.
+  user      VNeID không gửi mã OTP về máy tôi.
+  latency   3.773 s
+  assistant Bạn kiểm tra lại sóng điện thoại và số điện thoại đã đăng ký đúng chưa nhé. Nếu vẫn không nhận được mã OTP, bạn gọi tổng đài hỗ trợ VNeID số 1900 0368 để được giúp đỡ.
+  user      Cho mình xin số tổng đài VNeID.
+  latency   3.512 s
+  assistant Số tổng đài hỗ trợ VNeID là 1900 0368, bạn gọi để được hỗ trợ về kích hoạt tài khoản, mã OTP và các vấn đề khác nhé.
+  user      Hotline của Cổng Dịch vụ công là gì?
+  latency   2.616 s
+  assistant Hotline của Cổng Dịch vụ công quốc gia là 1800 1096, bạn gọi để được hỗ trợ về các dịch vụ công trực tuyến nhé.
+  user      Mấy tuổi thì bắt buộc làm căn cước?
+  latency   4.122 s
+  assistant Công dân Việt Nam từ đủ 14 tuổi trở lên bắt buộc phải làm thủ tục cấp thẻ Căn cước, còn trẻ em dưới 14 tuổi không bắt buộc mà chỉ cấp khi gia đình có nhu cầu.
+  user      Làm căn cước online trên VNeID được không?
+  latency   4.134 s
+  assistant Bạn có thể làm thủ tục đăng ký cấp, đổi, cấp lại thẻ Căn cước trên ứng dụng VNeID bằng cách tạo yêu cầu và chọn thời gian, cơ quan công an. Tuy nhiên, người từ 14 tuổi trở lên vẫn phải đến cơ quan công an để chụp ảnh và lấy dấu vân tay, mống mắt theo lịch hẹn. Trường hợp mất thẻ hoặc làm thẻ cho trẻ dưới 6 tuổi thì không cần đến lấy sinh trắc học.
+
+# Phiên e8213142
+# File: logs/transcript-e8213142.jsonl (session e8213142), đo ngày 13/12/2026
+
+  config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=openai:gpt-4o-transcribe (có STT_PROMPT); tts=openai:gpt-realtime-2.1-mini voice=marin speed=1.0; vad=stop_secs=0.2, confidence=0.8; interruptions=True; idle timeout=tắt
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Làm căn cước cho bé dưới 14 tuổi?
+  latency   3.936 s
+  assistant Cha, mẹ hoặc người giám hộ dùng tài khoản VNeID mức 2 của mình, vào phần Thủ tục hành chính chọn cấp thẻ Căn cước cho người dưới 14 tuổi. Khai thông tin trẻ, chọn cơ quan công an và ngày hẹn rồi gửi hồ sơ, thủ tục miễn phí, thời gian giải quyết 7 ngày làm việc. Trẻ dưới 6 tuổi không phải đến công an, trẻ từ 6 đến dưới 14 tuổi phải đi cùng để chụp ảnh và lấy dấu vân tay.
+  user      Bé nhà tôi 3 tuổi có phải đưa lên công an làm căn cước không?
+  latency   2.973 s
+  assistant Trẻ dưới 6 tuổi không phải đến cơ quan công an và không phải lấy sinh trắc học khi làm căn cước. Người đại diện hợp pháp có thể nộp hồ sơ qua VNeID hoặc Cổng Dịch vụ công mà không cần đưa bé lên công an.
+  user      Khai báo tạm trú qua app VNeID.
+  latency   3.547 s
+  assistant Bạn mở ứng dụng VNeID, chọn Thủ tục hành chính, sau đó chọn Đăng ký tạm trú và Tạo mới yêu cầu. Khai địa chỉ tạm trú, quan hệ với chủ hộ, kiểm tra thông tin, tích cam kết rồi bấm Ghi và đề nghị xác nhận qua app. Cuối cùng, chọn hình thức nhận kết quả.
+  user      Ở trọ bao lâu thì phải đăng ký tạm trú?
+  latency   3.892 s
+  assistant Khi bạn ở trọ từ 30 ngày trở lên tại chỗ ở hợp pháp ngoài nơi đăng ký thường trú thì phải đăng ký tạm trú. Thời hạn tạm trú tối đa là 2 năm và có thể gia hạn nhiều lần.
+  user      Tạm trú sắp hết hạn thì gia hạn lúc nào?
+  latency   4.085 s
+  assistant Bạn cần làm thủ tục gia hạn tạm trú trong vòng 15 ngày trước khi thời hạn tạm trú đã đăng ký hết hạn. Hồ sơ gia hạn giống hồ sơ đăng ký tạm trú ban đầu.
+  user      Chủ trọ không có VNeID thì xác nhận cho người thuê sao?
+  latency   4.089 s
+  assistant Nếu chủ trọ không có VNeID mức 2 để xác nhận, chủ nhà ký vào tờ khai thay đổi thông tin cư trú bản giấy mẫu CT01, bạn chụp gửi kèm hồ sơ cùng hợp đồng thuê hoặc giấy tờ liên quan khi đăng ký tạm trú.
+  user      Hồ sơ đăng ký thường trú online gồm những gì?
+  latency   4.204 s
+  assistant Hồ sơ đăng ký thường trú online gồm tờ khai thay đổi thông tin cư trú, giấy tờ chứng minh sở hữu chỗ ở hợp pháp hoặc giấy tờ chứng minh quan hệ nhân thân nếu ở với người thân. Nếu nhà thuê hoặc mượn, cần hợp đồng đã công chứng và giấy tờ chứng minh diện tích nhà ở. Người chưa thành niên cần có đồng ý của cha mẹ hoặc người giám hộ.
+  user      Đăng ký thường trú bao nhiêu ngày có kết quả?
+  latency   4.818 s
+  assistant Đăng ký thường trú được giải quyết trong 7 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ. Nếu hồ sơ bị từ chối, cơ quan đăng ký sẽ trả lời bằng văn bản và nêu rõ lý do.
+  user      Đăng ký tạm trú trên VNeID có tốn lệ phí không?
+  latency   4.749 s
+  assistant Từ ngày 1 tháng 4 đến hết ngày 31 tháng 12 năm 2026, đăng ký tạm trú trên VNeID được miễn lệ phí. Từ năm 2027 sẽ áp dụng mức thu theo quy định mới của Bộ Tài chính.
+
+# Phiên b5bcfd68
+# File: logs/transcript-b5bcfd68.jsonl (session b5bcfd68), đo ngày 13/12/2026
+
+  config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=openai:gpt-4o-transcribe (có STT_PROMPT); tts=openai:gpt-realtime-2.1-mini voice=marin speed=1.0; vad=stop_secs=0.2, confidence=0.8; interruptions=True; idle timeout=tắt
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Xem tiến độ hồ sơ cư trú ở đâu?
+  latency   5.256 s
+  assistant Bạn có thể xem tiến độ hồ sơ đăng ký cư trú trên ứng dụng VNeID bằng cách vào mục Đăng ký thường trú hoặc Đăng ký tạm trú, chọn Lịch sử yêu cầu để xem trạng thái hồ sơ. Ngày trả kết quả cũng được ghi trên phiếu tiếp nhận hồ sơ và hẹn trả kết quả. Bạn cần hỗ trợ thêm gì không?
+  user      VNeID ghi sai ngày sinh của tôi thì sửa sao?
+  latency   4.777 s
+  assistant Bạn có thể đề nghị điều chỉnh thông tin ngày sinh sai trên ứng dụng VNeID hoặc đến công an xã, phường nơi cư trú mang theo giấy tờ chứng minh ngày sinh đúng để được sửa. Bạn cần hướng dẫn chi tiết cách làm không?
+  user      Giờ còn dùng sổ hộ khẩu được nữa không?
+  latency   3.595 s
+  assistant Sổ hộ khẩu giấy chỉ còn giá trị sử dụng đến hết ngày 31 tháng 12 năm 2022. Hiện nay, thông tin cư trú được quản lý trên Cơ sở dữ liệu quốc gia về dân cư và bạn xem được trên ứng dụng VNeID. Bạn cần hỏi thêm gì không?
+  user      Mới chuyển nhà thì bao lâu phải đăng ký thường trú lại?
+  latency   4.084 s
+  assistant Khi bạn chuyển đến chỗ ở hợp pháp mới và đủ điều kiện đăng ký thường trú, bạn phải đăng ký thường trú tại nơi ở mới trong thời hạn 12 tháng kể từ ngày đủ điều kiện. Bạn cần hướng dẫn cách nộp hồ sơ không?
+  user      Làm hộ chiếu phổ thông hết bao nhiêu tiền?
+  latency   4.335 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi về thủ tục cư trú hoặc VNeID nhé.
+  user      Đăng ký kết hôn ở đâu?
+  latency   4.090 s
+  assistant Xin lỗi, mình chưa có thông tin về đăng ký kết hôn trong tài liệu. Bạn có thể hỏi về thủ tục cư trú hoặc VNeID nhé.
+  user      Giá vàng hôm nay bao nhiêu?
+  latency   2.637 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi về thủ tục cư trú hoặc VNeID nhé.
+  user      Đổi giấy phép lái xe trên VNeID thế nào?
+  latency   3.859 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi về thủ tục cư trú hoặc VNeID nhé.
+  user      Thời tiết Hà Nội ngày mai
+  latency   2.873 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi về thủ tục cư trú hoặc VNeID nhé.
+
+$ voice-agent latency logs/transcript-a9cac73b.jsonl logs/transcript-e8213142.jsonl logs/transcript-b5bcfd68.jsonl
+Số lượt: 27 | Trung bình: 4.05s | p90: 5.06s | Max: 5.81s
