@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from voice_agent.cli import main
 from voice_agent.latency import LatencyTracker, latencies_from_records, percentile, summarize
+from voice_agent.transcript import TranscriptLogger
 
 
 def test_tracker_measures_stop_to_bot_start():
@@ -45,3 +47,37 @@ def test_latencies_from_records_skips_other_roles():
         {"role": "latency", "text": "0.900", "latency_s": 0.9},
     ]
     assert latencies_from_records(rows) == [0.9]
+
+
+# ---------------------------------------------------------------- voice-agent latency
+def _log_with_latencies(tmp_path, session, values):
+    log = TranscriptLogger(session, log_dir=tmp_path)
+    for x in values:
+        log.write("latency", f"{x:.3f}", latency_s=x)
+    return log
+
+
+def test_cli_latency_prints_mean_and_p90(tmp_path, capsys):
+    log = _log_with_latencies(tmp_path, "s1", (0.5, 1.0, 1.5))
+    assert main(["latency", str(log.path)]) == 0
+    assert "Số lượt: 3 | Trung bình: 1.00s | p90: 1.50s | Max: 1.50s" in capsys.readouterr().out
+
+
+def test_cli_latency_expands_glob(tmp_path, capsys):
+    # PowerShell không tự mở rộng dấu *, nên lệnh phải tự glob.
+    for sid in ("a", "b"):
+        _log_with_latencies(tmp_path, sid, (1.0,))
+    assert main(["latency", str(tmp_path / "transcript-*.jsonl")]) == 0
+    assert "Số lượt: 2" in capsys.readouterr().out
+
+
+def test_cli_latency_without_records_fails_cleanly(tmp_path, capsys):
+    log = TranscriptLogger("s2", log_dir=tmp_path)
+    log.write("user", "xin chào")
+    assert main(["latency", str(log.path)]) == 1
+    assert "Không có dữ liệu latency" in capsys.readouterr().out
+
+
+def test_cli_latency_missing_file_fails_cleanly(tmp_path, capsys):
+    assert main(["latency", str(tmp_path / "khong-co.jsonl")]) == 1
+    assert "Không tìm thấy" in capsys.readouterr().out

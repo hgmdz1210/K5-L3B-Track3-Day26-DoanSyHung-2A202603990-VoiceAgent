@@ -1,17 +1,21 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import latencies_from_records, summarize
 from .tools import search_knowledge
+from .transcript import read_transcript
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
 
@@ -129,6 +133,25 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.call(cmd, env=os.environ.copy())
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """Trung bình và p90 latency từ transcript. Tự glob vì PowerShell không mở rộng dấu *."""
+    paths = [Path(p) for pattern in args.paths for p in (sorted(glob.glob(pattern)) or [pattern])]
+    missing = [str(p) for p in paths if not p.is_file()]
+    if missing:
+        print(f"✗ Không tìm thấy file: {', '.join(missing)}")
+        return 1
+    latencies = [x for p in paths for x in latencies_from_records(read_transcript(p))]
+    if not latencies:
+        print("✗ Không có dữ liệu latency trong transcript.")
+        return 1
+    s = summarize(latencies)
+    print(
+        f"Số lượt: {s['count']} | Trung bình: {s['mean']:.2f}s | "
+        f"p90: {s['p90']:.2f}s | Max: {s['max']:.2f}s"
+    )
+    return 0
+
+
 def has_video_link(text: str) -> bool:
     """Có link file Google Drive không (chỉ kiểm tra dạng link, không kiểm tra quyền xem)."""
     return DRIVE_FILE_LINK.search(text) is not None
@@ -218,6 +241,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    lat = sub.add_parser("latency", help="Latency trung bình và p90 từ logs/transcript-*.jsonl")
+    lat.add_argument("paths", nargs="+", help="File transcript, chấp nhận dấu * (vd logs/*.jsonl)")
+    lat.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check
