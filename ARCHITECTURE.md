@@ -105,7 +105,7 @@ cấu hình một phiên.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`: `gpt-4.1-mini`, VAD 0.2) | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`.env.example`: `gpt-4.1-mini`, VAD 0.2, `VAD_CONFIDENCE=0.8`, `STT_PROMPT`) | 4.64 | 0 | 5/5 | p90 6.52 s (câu đầu chậm nhất). STT nghe đúng cả 5 câu; câu 5 có ngập ngừng ("Cho em hỏi là… Thì…") vẫn là 1 lượt. Bằng chứng: `docs/measurements/2026-12-12-tuning-0-baseline.txt` |
 | 1 | `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
 | 2 | `VAD_STOP_SECS=1.0` | TODO | TODO | TODO | TODO |
 | 3 | `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none` | TODO | TODO | TODO | TODO |

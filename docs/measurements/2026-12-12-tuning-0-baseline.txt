@@ -1,0 +1,23 @@
+# Tuning #0 baseline (.env.example: gpt-4.1-mini, VAD 0.2, VAD_CONFIDENCE 0.8, STT_PROMPT)
+# File: logs/transcript-eb873bf7.jsonl (session eb873bf7), đo ngày 12/12/2026
+
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? [interrupted]
+  user      Làm căn cước cho bé 3 tuổi có phải lên công an không?
+  latency   6.518 s
+  assistant Trẻ dưới 6 tuổi không phải đến cơ quan công an và không phải lấy sinh trắc học khi làm thẻ Căn cước. [interrupted]
+  user      Đăng ký tạm trú mất mấy ngày?
+  latency   4.423 s
+  assistant Đăng ký tạm trú được giải quyết trong 3 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ. [interrupted]
+  user      Tổng đài dịch vụ công số mấy?
+  latency   4.445 s
+  assistant Tổng đài hỗ trợ của Cổng Dịch vụ công quốc gia là 1800 1096, còn tổng đài riêng về ứng dụng VNeID là 1900 0368. [interrupted]
+  user      Giá vàng hôm nay bao nhiêu?
+  latency   3.542 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. [interrupted]
+  user      Cho em hỏi là Em mới chuyển nhà trọ Thì bao lâu phải đăng ký tạm trú ạ?
+  latency   4.293 s
+  assistant Khi bạn đến sống ở chỗ ở hợp pháp mới từ 30 ngày trở lên thì phải đăng ký tạm trú tại nơi ở mới. [interrupted]
+
+$ voice-agent latency logs/transcript-eb873bf7.jsonl
+Số lượt: 5 | Trung bình: 4.64s | p90: 6.52s | Max: 6.52s
