@@ -1,0 +1,18 @@
+# Failure policy: STT nghe sai. Phiên đầu của lần chạy #3 (gpt-5.5), người dùng dừng sau 4 câu. Câu 3 nói "Tổng đài dịch vụ công số mấy?"
+# File: logs/transcript-2d90ab57.jsonl (session 2d90ab57), đo ngày 13/12/2026
+
+  config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-5.5; llm params=temperature=0.3, max_tokens=300, reasoning=none; stt=openai:gpt-4o-transcribe (có STT_PROMPT); tts=openai:gpt-realtime-2.1-mini voice=marin speed=1.0; vad=stop_secs=0.2, confidence=0.8; interruptions=True; idle timeout=tắt
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước?
+  user      Làm căn cước cho bé 3 tuổi có phải lên công an không?
+  latency   6.334 s
+  assistant Bé 3 tuổi thuộc nhóm dưới 6 tuổi nên không phải lên cơ quan công an và không phải lấy sinh trắc học. Người đại diện hợp pháp có thể nộp hồ sơ qua VNeID hoặc Cổng Dịch vụ công. Trẻ dưới 14 tuổi không bắt buộc làm căn cước, chỉ làm khi gia đình có nhu cầu.
+  user      Đăng ký tạm trú mất mấy ngày?
+  latency   4.291 s
+  assistant Đăng ký tạm trú được giải quyết trong 3 ngày làm việc, tính từ khi cơ quan đăng ký nhận đủ hồ sơ hợp lệ. Nếu bị từ chối, cơ quan đăng ký phải trả lời bằng văn bản và nêu rõ lý do.
+  user      Tổng đài dịch vụ. Công số mấy?
+  latency   4.224 s
+  assistant Bạn muốn hỏi số tổng đài dịch vụ công quốc gia, hay tổng đài của công an về cư trú và căn cước ạ?
+  user      Giá vàng hôm nay bao nhiêu?
+  latency   4.694 s
+  assistant Xin lỗi, mình chưa có thông tin này trong tài liệu. Bạn có thể hỏi mình về thủ tục cư trú, VNeID hoặc thẻ Căn cước.

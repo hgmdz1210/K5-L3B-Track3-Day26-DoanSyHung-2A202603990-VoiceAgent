@@ -149,7 +149,7 @@ là một phiên; số liệu gốc nằm trong `docs/measurements/`.
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
 | ❓ Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Retrieval offline: 4/5 câu ngoài phạm vi trả `found=false`. Bằng giọng: TODO |
-| 🔇 STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | TODO |
+| 🔇 STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | ✅ Bằng giọng (13/12/2026, phiên `2d90ab57`): nói "Tổng đài dịch vụ công số mấy?", STT nghe thành "Tổng đài dịch vụ. Công số mấy?"; bot không đoán mà hỏi lại "Bạn muốn hỏi số tổng đài dịch vụ công quốc gia, hay tổng đài của công an về cư trú và căn cước ạ?". Bằng chứng: `docs/measurements/2026-12-13-failure-stt-misheard.txt` |
 | ✋ Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới (`ALLOW_INTERRUPTIONS=true`, dùng tai nghe); lượt bị ngắt ghi `interrupted=true` trong transcript | TODO |
 | 🔑 Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy; `voice-agent run` không khởi động khi thiếu key; embedding lỗi thì quay về tìm từ khoá | ✅ key sai → `✗ openai: key bị từ chối (HTTP 401)`; key trống → `run` dừng với "Thiếu OPENAI_API_KEY"; embedding lỗi → test `test_query_embedding_failure_falls_back_to_keyword` |
 | 💤 Người dùng im lặng lâu | Sau `IDLE_TIMEOUT_SECS` giây hỏi "Bạn còn câu hỏi nào không?", im tiếp thì chào và kết thúc phiên (bonus D) | Logic: ✅ `tests/test_idle.py`. Bằng giọng: TODO |
