@@ -1,0 +1,25 @@
+# Bonus C: so sánh đo tay (cộng TTFB) và đo tự động trên cùng một lượt.
+# Lượt câu 5 phiên 7821ec53 (tuning #4, KB_BACKEND=embedding), trích log terminal Pipecat ngày 13/12/2026.
+
+03:22:18.629  OpenAISTTService#1 TTFB: 0.816s; Transcription: [Thì bao lâu phải đăng ký tạm trú ạ?]
+03:22:18.637  OpenAILLMService#1: Generating LLM response (lần 1)
+03:22:19.464  OpenAILLMService#1 TTFB: 0.827s
+03:22:19.683  Calling function [search_knowledge] query='thời hạn đăng ký tạm trú khi chuyển nhà trọ'
+03:22:20.529  tool=search_knowledge ... found=True top_score=0.695
+03:22:20.534  OpenAILLMService#1: Generating LLM response (lần 2)
+03:22:21.181  OpenAILLMService#1 TTFB: 0.647s
+03:22:21.703  OpenAIRealtimeTTSService#1: Generating TTS (text aggregation time: 0.443s)
+03:22:22.552  OpenAIRealtimeTTSService#1 TTFB: 0.611s, TTFA: 0.665s
+03:22:22.555  Bot started speaking
+03:22:22.556  voice_agent.latency_observer: latency=4.742s
+
+Cộng tay: STT 0.816 + LLM 0.827 + LLM 0.647 + TTS TTFA 0.665 = 2.955 s
+Tự động (LatencyObserver): 4.742 s  -> chênh 1.787 s
+
+Mốc ngừng nói = 22.555 - 4.742 = 17.813
+  17.813 -> 18.629  ngừng nói đến khi có chữ STT (VAD 0.2 s, smart-turn, STT)   0.82 s
+  18.637 -> 19.683  LLM lần 1 quyết định gọi tool (TTFB 0.83 + sinh tool call)   1.05 s
+  19.683 -> 20.529  tool search_knowledge (gọi API embedding)                    0.85 s
+  20.534 -> 21.181  LLM lần 2 đến token đầu                                      0.65 s
+  21.181 -> 21.703  gom đủ câu đầu để gửi TTS                                    0.52 s
+  21.703 -> 22.555  TTS đến tiếng đầu                                            0.85 s

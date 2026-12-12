@@ -119,19 +119,32 @@ Các câu sai với embedding ở ngưỡng 0.40:
 trả về) bị embedding hiểu sai, trong khi tìm từ khoá đã bỏ dấu trước khi so khớp. Câu ngoài phạm
 vi cùng chủ đề hành chính có nghĩa gần tài liệu nên điểm cosine cao (0.50–0.51), không tách được
 khỏi câu đúng bằng một ngưỡng. Vì vậy cấu hình chốt giữ `KB_BACKEND=keyword`. Ảnh hưởng của
-embedding lên latency: TODO (cấu hình 4 ở `ARCHITECTURE.md` mục 4).
+embedding lên latency: tuning #4 đo 4.50 s so với 4.64 s của baseline, nằm trong mức dao động nên
+không thấy chậm hơn ở mức trung bình. Nhưng log từng bước (mục C) cho thấy riêng bước tool gọi API
+embedding mất 0.85 s mỗi lượt, trong khi tìm từ khoá chạy cục bộ gần như tức thì.
 
 ### C. Đo latency tự động: trước / sau
 
 | Cách đo | Latency TB (s) | p90 (s) | Ghi chú |
 | --- | ---: | ---: | --- |
-| Trước: thủ công (bấm giờ / cộng TTFB STT + LLM + TTS trong log) | TODO | — | TODO |
-| Sau: `voice-agent latency` trên cùng phiên | TODO | TODO | TODO |
+| Trước: thủ công (bấm giờ / cộng TTFB STT + LLM + TTS trong log) | 2.96 (1 lượt) | — | Cộng TTFB trong log lượt câu 5 phiên `7821ec53` (tuning #4): STT 0.82 + LLM lần 1 0.83 + LLM lần 2 0.65 + TTS 0.67 (TTFA). Chỉ làm được từng lượt bằng tay |
+| Sau: `voice-agent latency` trên cùng phiên | 4.50 (lượt đó: 4.74) | 5.53 | Tự động cho cả 5 lượt. Cùng lượt câu 5, đo tự động ra 4.74 s, cao hơn cách cộng tay 1.79 s |
+
+Đo tay bằng cách cộng TTFB bỏ sót những đoạn không phải "chờ byte đầu tiên": phần còn lại của lần
+gọi LLM thứ nhất (sinh tool call, 0.22 s), thời gian chạy tool (0.85 s, ở cấu hình này là gọi API
+embedding) và thời gian gom đủ câu đầu trước khi gửi TTS (0.52 s). Dòng thời gian đầy đủ của lượt
+đó: [`measurements/2026-12-13-bonus-C-latency-breakdown.txt`](measurements/2026-12-13-bonus-C-latency-breakdown.txt).
+Đo tự động lấy mốc người dùng ngừng nói và mốc bot phát tiếng đầu nên đúng với thời gian người
+dùng thực sự phải chờ, và chạy cho mọi lượt mà không cần đọc log.
 
 ### D. Xử lý im lặng: trước / sau
 
 | Kịch bản | `IDLE_TIMEOUT_SECS` | Kết quả (từ `ts` trong transcript) |
 | --- | ---: | --- |
-| Trước: im lặng sau lời chào | 0 | TODO |
-| Sau: im lặng sau lời chào | 10 | TODO (thời gian đến câu hỏi lại, đến câu chào kết thúc) |
-| Sau: trả lời sau câu hỏi lại, rồi im lặng | 10 | TODO (bot phải hỏi lại, không chào kết thúc ngay) |
+| Trước: im lặng sau lời chào | 0 | Phiên `fdd86300`: bot nói xong lời chào rồi im suốt 115.9 s cho tới khi người dùng ngắt kết nối (mốc trong log terminal), transcript không có dòng nào sau lời chào |
+| Sau: im lặng sau lời chào | 10 | Phiên `0a077772`: nói xong lời chào (t=11.87 s), 10.00 s sau hỏi "Bạn còn câu hỏi nào không?"; nói xong câu đó (t=24.69 s), 10.04 s sau chào "Cảm ơn bạn đã trò chuyện. Hẹn gặp lại!" và kết thúc phiên |
+| Sau: trả lời sau câu hỏi lại, rồi im lặng | 10 | Phiên `e966acce`: hỏi lại lần 1 sau 10.04 s; người dùng hỏi "Tổng đài dịch vụ công số mấy?", bot trả lời 1800 1096; nói xong (t=44.73 s), 10.00 s sau **hỏi lại lần nữa** chứ không kết thúc ngay; im tiếp 10.02 s mới chào và kết thúc |
+
+Các khoảng 10 s tính từ lúc bot nói xong câu trước (dòng ghi khi lượt của bot kết thúc) đến lúc
+bot bắt đầu câu hỏi lại, khớp `IDLE_TIMEOUT_SECS=10`. Transcript gốc:
+[`measurements/2026-12-13-failure-idle-interrupt.txt`](measurements/2026-12-13-failure-idle-interrupt.txt).

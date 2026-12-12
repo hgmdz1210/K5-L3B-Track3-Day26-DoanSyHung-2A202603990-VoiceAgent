@@ -1,0 +1,48 @@
+# Failure policy và bonus D, cấu hình chốt, đo ngày 13/12/2026 (cấu hình ở dòng config đầu mỗi phiên).
+# A 0a077772: IDLE=10, im lặng từ đầu. B e966acce: IDLE=10, trả lời sau câu hỏi lại rồi im. C ced7098c: ngắt lời. D fdd86300: IDLE=0, im lặng.
+# Dòng assistant không cờ idle/greeting được ghi lúc bot NÓI XONG câu đó (on_assistant_turn_stopped); dòng có cờ ghi lúc bắt đầu.
+# Phiên D: log terminal 'Bot stopped speaking' 04:27:29.759, 'Client disconnected' 04:29:25.624 => 115.9 s im lặng, bot không nói gì.
+
+## Phiên 0a077772 (logs/transcript-0a077772.jsonl), t tính từ dòng config
+  t=  0.00s config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=op... 
+  t=  2.09s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'greeting': True}
+  t= 11.87s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'interrupted': False}
+  t= 21.87s assistant Bạn còn câu hỏi nào không? {'idle': True}
+  t= 24.69s assistant Bạn còn câu hỏi nào không? {'interrupted': False}
+  t= 34.73s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'idle': True, 'end': True}
+  t= 37.81s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'interrupted': False}
+
+## Phiên e966acce (logs/transcript-e966acce.jsonl), t tính từ dòng config
+  t=  0.00s config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=op... 
+  t=  0.29s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'greeting': True}
+  t=  9.19s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'interrupted': False}
+  t= 19.23s assistant Bạn còn câu hỏi nào không? {'idle': True}
+  t= 21.65s assistant Bạn còn câu hỏi nào không? {'interrupted': False}
+  t= 26.78s user      Tổng đài dịch vụ công số mấy? 
+  t= 30.10s latency   5.847 {'latency_s': 5.847}
+  t= 44.73s assistant Tổng đài hỗ trợ của Cổng Dịch vụ công quốc gia là 1800 1096. Nếu bạn gặp vấn đề riêng về ứng dụng VNeID, bạn có thể gọi số 1900 0368 để được hỗ trợ. Bạn cần mình hướng dẫn thêm gì không? {'interrupted': False}
+  t= 54.73s assistant Bạn còn câu hỏi nào không? {'idle': True}
+  t= 56.93s assistant Bạn còn câu hỏi nào không? {'interrupted': False}
+  t= 66.95s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'idle': True, 'end': True}
+  t= 69.91s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'interrupted': False}
+
+## Phiên ced7098c (logs/transcript-ced7098c.jsonl), t tính từ dòng config
+  t=  0.00s config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=op... 
+  t=  0.35s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'greeting': True}
+  t= 10.84s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'interrupted': False}
+  t= 15.74s user      Hồ sơ đăng ký thường trú online gồm những gì? 
+  t= 19.53s latency   4.810 {'latency_s': 4.81}
+  t= 24.95s assistant Hồ sơ đăng ký thường trú online gồm tờ khai thay đổi thông tin cư trú và giấy tờ chứng minh sở hữu chỗ ở hợp pháp nếu là nhà của mình. {'interrupted': True}
+  t= 27.98s user      Tổng đài VNeID số mấy? 
+  t= 31.30s latency   5.127 {'latency_s': 5.127}
+  t= 41.66s assistant Tổng đài hỗ trợ VNeID của Bộ Công an là 1900 0368, bạn có thể gọi để được hỗ trợ về kích hoạt tài khoản, mã OTP và lỗi đăng nhập. {'interrupted': False}
+  t= 51.65s assistant Bạn còn câu hỏi nào không? {'idle': True}
+  t= 54.02s assistant Bạn còn câu hỏi nào không? {'interrupted': False}
+  t= 64.03s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'idle': True, 'end': True}
+  t= 67.35s assistant Cảm ơn bạn đã trò chuyện. Hẹn gặp lại! {'interrupted': False}
+
+## Phiên fdd86300 (logs/transcript-fdd86300.jsonl), t tính từ dòng config
+  t=  0.00s config    agent=Trợ lý Dịch vụ công (vi); kb search=keyword, min_score=0.2, top_k=3; llm=openai:gpt-4.1-mini; llm params=temperature=0.3, max_tokens=300; stt=op... 
+  t=  2.20s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'greeting': True}
+  t= 11.18s assistant Xin chào, mình là trợ lý hướng dẫn thủ tục cư trú và VNeID. Bạn cần hỏi gì về tạm trú, thường trú hay thẻ Căn cước? {'interrupted': False}
+

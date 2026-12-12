@@ -150,9 +150,9 @@ là một phiên; số liệu gốc nằm trong `docs/measurements/`.
 | --- | --- | --- |
 | ❓ Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | ✅ Bằng giọng (eval 13/12/2026): 5/5 câu ngoài phạm vi bị từ chối, kể cả "Đăng ký kết hôn ở đâu?" mà retrieval khớp nhầm (offline 4/5 `found=false`). Câu từ chối có gợi ý hỏi về cư trú, VNeID. Chi tiết: `docs/EVALUATION.md` mục 2, 4 |
 | 🔇 STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | ✅ Bằng giọng (13/12/2026, phiên `2d90ab57`, lúc chạy cấu hình #3 `gpt-5.5`): nói "Tổng đài dịch vụ công số mấy?", STT nghe thành "Tổng đài dịch vụ. Công số mấy?"; bot không đoán mà hỏi lại "Bạn muốn hỏi số tổng đài dịch vụ công quốc gia, hay tổng đài của công an về cư trú và căn cước ạ?". Bằng chứng: `docs/measurements/2026-12-13-failure-stt-misheard.txt` |
-| ✋ Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới (`ALLOW_INTERRUPTIONS=true`, dùng tai nghe); lượt bị ngắt ghi `interrupted=true` trong transcript | TODO |
+| ✋ Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới (`ALLOW_INTERRUPTIONS=true`, dùng tai nghe); lượt bị ngắt ghi `interrupted=true` trong transcript | ✅ Bằng giọng (phiên `ced7098c`): đang đọc hồ sơ thường trú thì người dùng chen "Tổng đài VNeID số mấy?"; lượt đang đọc ghi `interrupted=true`, bot trả lời ngay câu mới (1900 0368). Bằng chứng: `docs/measurements/2026-12-13-failure-idle-interrupt.txt` |
 | 🔑 Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy; `voice-agent run` không khởi động khi thiếu key; embedding lỗi thì quay về tìm từ khoá | ✅ key sai → `✗ openai: key bị từ chối (HTTP 401)`; key trống → `run` dừng với "Thiếu OPENAI_API_KEY"; embedding lỗi → test `test_query_embedding_failure_falls_back_to_keyword` |
-| 💤 Người dùng im lặng lâu | Sau `IDLE_TIMEOUT_SECS` giây hỏi "Bạn còn câu hỏi nào không?", im tiếp thì chào và kết thúc phiên (bonus D) | Logic: ✅ `tests/test_idle.py`. Bằng giọng: TODO |
+| 💤 Người dùng im lặng lâu | Sau `IDLE_TIMEOUT_SECS` giây hỏi "Bạn còn câu hỏi nào không?", im tiếp thì chào và kết thúc phiên (bonus D) | Logic: ✅ `tests/test_idle.py`. Bằng giọng ✅ (`IDLE_TIMEOUT_SECS=10`): bot nói xong lời chào, 10.0 s sau hỏi lại, im tiếp 10.0 s thì chào và kết thúc phiên; trả lời sau câu hỏi lại thì bộ đếm reset, bot hỏi lại lần nữa chứ không kết thúc ngay (EVALUATION mục 5D) |
 
 ## 6. Reproducibility
 
@@ -164,7 +164,8 @@ là một phiên; số liệu gốc nằm trong `docs/measurements/`.
 - Baseline tuning: `.env.example` (đã gồm `STT_PROMPT`, `VAD_CONFIDENCE=0.8`). Cấu hình chốt:
   chính là baseline này (mục 4). Mỗi transcript ghi cấu hình của phiên ở dòng `config` đầu tiên.
 - Kiểm tra offline: `ruff check . && pytest -q` (95 test), `voice-agent eval` (96%, 26/27).
-- Mạng khi đo latency: TODO (loại kết nối, tốc độ); server chạy local trên cùng máy.
+- Mạng khi đo latency: Internet 38 Mbps (người dùng đo ngày 13/12/2026); server chạy local trên
+  cùng máy, chỉ các lời gọi API OpenAI (STT, LLM, TTS, embedding) đi qua mạng.
 
 ## 7. Bài nâng cao
 
