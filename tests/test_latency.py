@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
+from pipecat.frames.frames import BotStartedSpeakingFrame, VADUserStoppedSpeakingFrame
 
 from voice_agent.cli import main
 from voice_agent.latency import LatencyTracker, latencies_from_records, percentile, summarize
-from voice_agent.transcript import TranscriptLogger
+from voice_agent.latency_observer import LatencyObserver
+from voice_agent.transcript import TranscriptLogger, read_transcript
 
 
 def test_tracker_measures_stop_to_bot_start():
@@ -81,3 +85,32 @@ def test_cli_latency_without_records_fails_cleanly(tmp_path, capsys):
 def test_cli_latency_missing_file_fails_cleanly(tmp_path, capsys):
     assert main(["latency", str(tmp_path / "khong-co.jsonl")]) == 1
     assert "Không tìm thấy" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- observer Pipecat
+async def test_observer_writes_latency_record(tmp_path):
+    # Ngừng nói thật = lúc VAD xác nhận (10.2) - khoảng im lặng phải chờ (0.2) = 10.0
+    log = TranscriptLogger("obs", log_dir=tmp_path)
+    obs = LatencyObserver(log, clock=lambda: 10.75)
+    vad_stop = VADUserStoppedSpeakingFrame(stop_secs=0.2, timestamp=10.2)
+    await obs.on_push_frame(SimpleNamespace(frame=vad_stop))
+    await obs.on_push_frame(SimpleNamespace(frame=BotStartedSpeakingFrame()))
+    assert latencies_from_records(read_transcript(log.path)) == [pytest.approx(0.75)]
+
+
+async def test_observer_counts_each_frame_once(tmp_path):
+    log = TranscriptLogger("dup", log_dir=tmp_path)
+    ticks = iter([2.0, 3.0])
+    obs = LatencyObserver(log, clock=lambda: next(ticks))
+    stop = VADUserStoppedSpeakingFrame(stop_secs=0.0, timestamp=1.0)
+    start = BotStartedSpeakingFrame()
+    for f in (stop, stop, start, start):  # cùng frame đi qua nhiều processor
+        await obs.on_push_frame(SimpleNamespace(frame=f))
+    assert latencies_from_records(read_transcript(log.path)) == [pytest.approx(1.0)]
+
+
+async def test_observer_ignores_greeting_without_user_turn(tmp_path):
+    log = TranscriptLogger("greet", log_dir=tmp_path)
+    obs = LatencyObserver(log, clock=lambda: 5.0)
+    await obs.on_push_frame(SimpleNamespace(frame=BotStartedSpeakingFrame()))
+    assert not log.path.exists()
