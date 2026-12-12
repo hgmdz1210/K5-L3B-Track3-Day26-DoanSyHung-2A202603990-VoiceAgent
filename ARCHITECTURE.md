@@ -164,7 +164,7 @@ là một phiên; số liệu gốc nằm trong `docs/measurements/`.
 - Baseline tuning: `.env.example` (đã gồm `STT_PROMPT`, `VAD_CONFIDENCE=0.8`). Cấu hình chốt:
   chính là baseline này (mục 4). Mỗi transcript ghi cấu hình của phiên ở dòng `config` đầu tiên.
 - Kiểm tra offline: `ruff check . && pytest -q` (95 test), `voice-agent eval` (96%, 26/27).
-- Mạng khi đo latency: Internet 38 Mbps (người dùng đo ngày 13/12/2026); server chạy local trên
+- Mạng khi đo latency: Wi-Fi 38 Mbps (người dùng đo ngày 13/12/2026); server chạy local trên
   cùng máy, chỉ các lời gọi API OpenAI (STT, LLM, TTS, embedding) đi qua mạng.
 
 ## 7. Bài nâng cao
