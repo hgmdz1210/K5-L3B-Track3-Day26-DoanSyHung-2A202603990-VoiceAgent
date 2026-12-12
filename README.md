@@ -73,6 +73,22 @@ sequenceDiagram
 > Ví dụ đã điền đầy đủ (domain *Thư viện trường*) để tham khảo khi làm bài:
 > [`docs/examples/`](docs/examples/README.md)
 
+### Bài làm: Trợ lý Thủ tục Cư trú & VNeID
+
+Đoàn Sỹ Hưng - 2A202603990 · L3B · báo cáo: [`report/README.md`](report/README.md)
+
+- **Domain:** voice agent hướng dẫn người dân làm thủ tục cư trú và VNeID: đăng ký tạm trú,
+  thường trú, thẻ Căn cước (cả cho trẻ dưới 14 tuổi), tài khoản VNeID mức 2, đăng nhập Cổng Dịch
+  vụ công, tổng đài hỗ trợ. Kiến thức lấy từ Luật Cư trú 2020, Luật Căn cước 2023 và Cổng Dịch vụ
+  công quốc gia: [`knowledge/faq.md`](knowledge/faq.md) (22 mục, có danh sách nguồn).
+- **Đánh giá:** [`eval/questions.json`](eval/questions.json) 27 câu (5 ngoài phạm vi), retrieval
+  96% (26/27). Kết quả hỏi bằng giọng: [`docs/EVALUATION.md`](docs/EVALUATION.md).
+- **Kiến trúc và tuning:** [`ARCHITECTURE.md`](ARCHITECTURE.md). LLM `gpt-5.5` với
+  `LLM_REASONING_EFFORT=none`.
+- **Bài nâng cao:** C (đo latency tự động, lệnh `voice-agent latency`), A (retrieval bằng
+  embedding, `KB_BACKEND`), D (xử lý im lặng, `IDLE_TIMEOUT_SECS`). Chi tiết ở
+  `ARCHITECTURE.md` mục 7.
+
 ## 1. Cài đặt (≈ 5 phút)
 
 Yêu cầu Python 3.11–3.14, trình duyệt Chrome/Edge có micro, và **một OpenAI API key**.
@@ -129,16 +145,22 @@ voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
 ```
 
+Sau khi nói chuyện với bot, đọc latency từng lượt (bonus C):
+
+```bash
+voice-agent latency logs/transcript-*.jsonl   # số lượt, trung bình, p90, max
+```
+
 ## 3. Tuỳ chỉnh bằng `.env`
 
 | Nhóm | Biến | Ý nghĩa |
 | --- | --- | --- |
 | Agent | `AGENT_NAME`, `AGENT_PERSONA`, `AGENT_GREETING`, `AGENT_LANGUAGE` | Tên, tính cách, câu chào, ngôn ngữ |
-| Kiến thức | `KNOWLEDGE_PATH`, `KB_TOP_K`, `KB_MIN_SCORE` | File tài liệu, số kết quả, ngưỡng "tìm thấy" |
-| LLM | `LLM_PROVIDER` (`openai`/`anthropic`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…) |
+| Kiến thức | `KNOWLEDGE_PATH`, `KB_TOP_K`, `KB_MIN_SCORE`, `KB_BACKEND` (`keyword`/`embedding`), `KB_EMBED_MODEL` | File tài liệu, số kết quả, ngưỡng "tìm thấy", cách tìm (embedding gọi OpenAI, phải dò lại ngưỡng) |
+| LLM | `LLM_PROVIDER` (`openai`/`anthropic`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS`, `LLM_REASONING_EFFORT` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…). `LLM_REASONING_EFFORT` chỉ cho model có suy luận (gpt-5.x trở lên), để trống với gpt-4.1 |
 | STT | `STT_PROVIDER` (`openai`/`deepgram`), `STT_MODEL` | Nhận dạng giọng nói |
 | TTS | `TTS_PROVIDER` (`openai`/`cartesia`), `TTS_MODEL`, `TTS_VOICE`, `TTS_SPEED`, `TTS_INSTRUCTIONS` | Giọng đọc |
-| Turn-taking | `VAD_STOP_SECS`, `VAD_CONFIDENCE`, `ALLOW_INTERRUPTIONS` | Khi nào coi là nói xong, có cho ngắt lời không |
+| Turn-taking | `VAD_STOP_SECS`, `VAD_CONFIDENCE`, `ALLOW_INTERRUPTIONS`, `IDLE_TIMEOUT_SECS` | Khi nào coi là nói xong, có cho ngắt lời không, im lặng bao lâu thì hỏi lại (0 = tắt) |
 
 Cách chỉnh từng tham số và trade-off: [`docs/02-tuning.md`](docs/02-tuning.md).
 Mọi giá trị được kiểm tra khi khởi động; sai sẽ báo lỗi rõ ràng thay vì chạy lỗi giữa chừng.
@@ -154,7 +176,11 @@ src/voice_agent/
 ├── services.py    # factory STT / LLM / TTS / VAD theo provider
 ├── bot.py         # pipeline Pipecat + transcript
 ├── evaluation.py  # đánh giá retrieval offline
-└── cli.py         # voice-agent check | ask | eval | run | submission-check
+├── latency.py           # bonus C: tracker + thống kê latency (thuần Python)
+├── latency_observer.py  # bonus C: observer Pipecat ghi latency mỗi lượt
+├── embedding.py         # bonus A: KnowledgeBase bằng embedding (KB_BACKEND)
+├── idle.py              # bonus D: hỏi lại khi im lặng, lần hai chào và kết thúc
+└── cli.py         # voice-agent check | ask | eval | run | latency | submission-check
 knowledge/faq.md   # tài liệu — bạn thay bằng domain của mình
 eval/questions.json
 ARCHITECTURE.md    # bạn hoàn thiện

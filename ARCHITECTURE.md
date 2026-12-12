@@ -7,43 +7,109 @@ không ghi API key. `voice-agent submission-check` fail nếu còn chữ `TODO`.
 
 ## 1. System overview
 
-Mô tả luồng từ âm thanh người dùng đến âm thanh trả lời, gồm transport, VAD, STT, LLM, tool,
-TTS và nơi ghi transcript. Sửa sơ đồ nếu bạn thay đổi pipeline.
+**Domain:** Trợ lý Thủ tục Cư trú & VNeID, hướng dẫn thủ tục đăng ký cư trú, thẻ Căn cước và
+ứng dụng VNeID. Nguồn: Luật Cư trú 2020, Luật Căn cước 2023, các nghị định và thông tư hướng
+dẫn, Cổng Dịch vụ công quốc gia (danh sách link ở đầu [`knowledge/faq.md`](knowledge/faq.md),
+tra cứu ngày 12/12/2026).
 
-```text
-Mic ─► WebRTC ─► VAD ─► STT ─► LLM ◄──► search_knowledge
-                                │
-Loa ◄── WebRTC ◄──────── TTS ◄──┘
+**Người dùng:** người dân, kể cả người lớn tuổi, muốn hỏi nhanh bằng giọng nói thay vì đọc văn
+bản pháp luật hoặc gọi tổng đài.
+
+**Phạm vi (22 mục):** đăng nhập Dịch vụ công bằng VNeID, VNeID mức 2, kích hoạt tài khoản, lỗi
+OTP, hai số tổng đài, thẻ Căn cước (người lớn, trẻ dưới 14 tuổi, dưới 6 tuổi), đăng ký và gia
+hạn tạm trú, đăng ký thường trú (hồ sơ, thời hạn 12 tháng khi chuyển nhà), xác nhận của chủ hộ,
+thời hạn giải quyết, lệ phí, tra cứu tiến độ, sửa thông tin sai, sổ hộ khẩu.
+**Ngoài phạm vi:** hộ chiếu, hộ tịch (kết hôn, khai sinh), giấy phép lái xe, câu hỏi đời sống →
+từ chối và gợi ý hỏi chủ đề cư trú, Căn cước, VNeID.
+
+```mermaid
+flowchart LR
+    U(["🧑 Người dân"]) -->|giọng nói| T1["WebRTC<br/>SmallWebRTC"]
+    T1 --> VAD["Silero VAD<br/>+ smart-turn"]
+    VAD --> STT["OpenAI STT<br/>gpt-4o-transcribe · vi"]
+    STT --> LLM["OpenAI LLM<br/>gpt-5.5 · reasoning none"]
+    LLM <-->|search_knowledge| KB[("📚 knowledge/faq.md<br/>22 mục · KB_BACKEND")]
+    LLM --> TTS["OpenAI TTS<br/>gpt-realtime-2.1-mini · marin"]
+    TTS --> T2["WebRTC"] -->|giọng nói| U
+    VAD -.->|on_user_turn_idle| IDLE["⏳ IdlePolicy<br/>hỏi lại → chào, kết thúc"]
+    IDLE -.-> TTS
+    OBS["⏱️ LatencyObserver"] -.->|latency mỗi lượt| LOG[("📝 logs/transcript-*.jsonl")]
+    LLM -.->|lượt user / assistant| LOG
+
+    classDef io fill:#e3f2fd,stroke:#1e88e5,color:#0d47a1
+    classDef ai fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef data fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef bonus fill:#e8f5e9,stroke:#43a047,color:#1b5e20
+    class T1,T2 io
+    class VAD,STT,LLM,TTS ai
+    class KB,LOG data
+    class IDLE,OBS bonus
 ```
 
-TODO: domain đã chọn, người dùng mục tiêu, phạm vi câu hỏi agent được trả lời.
+Pipeline trong [`bot.py`](src/voice_agent/bot.py): `transport.input → STT → user aggregator →
+LLM → TTS → transport.output → assistant aggregator`. Observer latency và xử lý im lặng gắn vào
+`PipelineWorker` và user aggregator, không chèn thêm processor.
 
 ## 2. Thành phần và cấu hình chốt
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | TODO | TODO | TODO |
-| LLM | TODO | TODO | TODO |
-| TTS | TODO | TODO | TODO |
-| VAD / turn-taking | TODO | TODO | TODO |
-| Knowledge base | TODO (số mục, nguồn) | `KB_TOP_K`, `KB_MIN_SCORE` | TODO |
+| 🎙️ STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Một key OpenAI cho cả pipeline; hỗ trợ tiếng Việt |
+| 🧠 LLM | OpenAI `gpt-5.5` | `temperature=0.3`, `max_completion_tokens=300`, `reasoning_effort=none` | Model mạnh nhất trên key còn gọi tool được qua Chat Completions với tốc độ gần `gpt-4.1` (đo API ngày 12/12/2026: token đầu 1,03–1,26 s). `gpt-6.2-sol`, `gpt-6.3-astra` bắt buộc bật suy luận nên không dùng tool được. So với baseline `gpt-4.1-mini`: TODO (kết luận từ mục 4) |
+| 🔊 TTS | OpenAI `gpt-realtime-2.1-mini` | `voice=marin`, `speed=1.0`, `TTS_INSTRUCTIONS` đọc tiếng Việt giọng ấm | Mặc định của starter, streaming nên phát ngay câu đầu |
+| ⏱️ VAD / turn-taking | Silero + smart-turn | `stop_secs=0.2`, `confidence=0.7`, `ALLOW_INTERRUPTIONS=true`, `IDLE_TIMEOUT_SECS=15` | Mặc định Pipecat khuyến nghị; giá trị chốt: TODO (sau tuning mục 4) |
+| 📚 Knowledge base | 22 mục từ Luật Cư trú, Luật Căn cước, Cổng DVC | `KB_BACKEND=keyword`, `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm từ khoá đạt 96% (26/27) trên eval; embedding chỉ đạt 81% (xem mục 7) |
+
+Model mới (gpt-5.x trở lên) từ chối `max_tokens` (HTTP 400) nên
+[`services.py`](src/voice_agent/services.py) gửi `max_completion_tokens`; `gpt-4.1` nhận cả hai.
+`reasoning_effort` chỉ gửi khi đặt `LLM_REASONING_EFFORT`.
 
 ## 3. Grounding và an toàn
 
-TODO: system prompt bắt buộc điều gì; khi nào gọi tool; xử lý `found=false`; cách tránh
-LLM trả lời ngoài tài liệu; thông tin nào không ghi vào log.
+```mermaid
+flowchart TD
+    Q["Câu đã nhận dạng"] --> C{"Chào hỏi /<br/>cảm ơn?"}
+    C -->|có| R1["Trả lời tự nhiên<br/>không gọi tool"]
+    C -->|không| S["search_knowledge(query)"]
+    S --> F{"found?"}
+    F -->|true| R2["Trả lời ≤ 3 câu<br/>chỉ từ results"]
+    F -->|false| R3["'Xin lỗi, mình chưa có<br/>thông tin này' + gợi ý"]
+
+    classDef ok fill:#e8f5e9,stroke:#43a047,color:#1b5e20
+    classDef no fill:#ffebee,stroke:#e53935,color:#b71c1c
+    classDef gate fill:#fff3e0,stroke:#fb8c00,color:#e65100
+    class R1,R2 ok
+    class R3 no
+    class C,F gate
+```
+
+- System prompt ([`prompts.py`](src/voice_agent/prompts.py)) bắt buộc gọi `search_knowledge`
+  trước mọi câu hỏi kiến thức và chỉ dùng kết quả tool, tối đa 3 câu, cấm markdown và emoji vì
+  câu trả lời được đọc thành tiếng.
+- Tool ([`tools.py`](src/voice_agent/tools.py)) luôn trả `found`; `found=false` thì không có dữ
+  liệu nào để LLM dựa vào, prompt buộc nói câu từ chối cố định rồi gợi ý chủ đề khác.
+- `KB_MIN_SCORE=0.2`: dưới ngưỡng coi là không tìm thấy. Câu ngoài phạm vi trong eval có điểm
+  0.00, trừ "Đăng ký kết hôn ở đâu?" khớp nhầm 0.33 (phân tích ở `docs/EVALUATION.md` mục 4).
+- `LLM_TEMPERATURE=0.3` để bám tài liệu; kiến thức chỉ nằm trong `knowledge/`, persona chỉ đặt
+  giọng điệu.
+- Tool chạy ở thread riêng (`asyncio.to_thread`) để tìm kiếm không chặn pipeline âm thanh.
+- Log: transcript JSONL chỉ ghi text từng lượt và số đo latency; không ghi audio, không ghi API
+  key (`summary()` che key, `.env` và `logs/*` nằm trong `.gitignore`).
 
 ## 4. Thí nghiệm tuning
 
-Đo latency = từ lúc ngừng nói đến lúc nghe tiếng đầu tiên của bot (bấm giờ hoặc đọc TTFB
-trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
+Đo latency = từ lúc ngừng nói đến lúc nghe tiếng đầu tiên của bot. Đo tự động bằng
+`LatencyObserver` (bonus C, mục 7) và đọc bằng `voice-agent latency logs/transcript-<phiên>.jsonl`.
+Mỗi cấu hình hỏi cùng 5 câu (3 trong phạm vi, 1 ngoài phạm vi, 1 câu dài có ngập ngừng), mỗi
+cấu hình một phiên.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`.env.example`: `gpt-4.1-mini`, VAD 0.2) | TODO | TODO | TODO | TODO |
+| 1 | `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
+| 2 | `VAD_STOP_SECS=1.0` | TODO | TODO | TODO | TODO |
+| 3 | `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none` | TODO | TODO | TODO | TODO |
+| 4 | `KB_BACKEND=embedding`, `KB_MIN_SCORE=0.4` | TODO | TODO | TODO | TODO |
 
 Kết luận cấu hình chốt và trade-off: TODO
 
@@ -51,12 +117,59 @@ Kết luận cấu hình chốt và trade-off: TODO
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | TODO | TODO |
-| Provider lỗi 401/429/timeout | TODO | TODO |
-| Người dùng im lặng lâu | TODO | TODO |
+| ❓ Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Retrieval offline: 4/5 câu ngoài phạm vi trả `found=false`. Bằng giọng: TODO |
+| 🔇 STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn (quy tắc 6 trong system prompt) | TODO |
+| ✋ Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới (`ALLOW_INTERRUPTIONS=true`, dùng tai nghe); lượt bị ngắt ghi `interrupted=true` trong transcript | TODO |
+| 🔑 Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy; `voice-agent run` không khởi động khi thiếu key; embedding lỗi thì quay về tìm từ khoá | ✅ key sai → `✗ openai: key bị từ chối (HTTP 401)`; key trống → `run` dừng với "Thiếu OPENAI_API_KEY"; embedding lỗi → test `test_query_embedding_failure_falls_back_to_keyword` |
+| 💤 Người dùng im lặng lâu | Sau `IDLE_TIMEOUT_SECS` giây hỏi "Bạn còn câu hỏi nào không?", im tiếp thì chào và kết thúc phiên (bonus D) | Logic: ✅ `tests/test_idle.py`. Bằng giọng: TODO |
 
 ## 6. Reproducibility
 
-TODO: phiên bản Python, `pipecat-ai`, model, lệnh chạy, phần cứng/mạng khi đo latency.
+- Python 3.12.10 · `pipecat-ai` 1.18.0 · `openai` 3.68.0 · Windows 11 (10.0.26300).
+- Model: STT `gpt-4o-transcribe`, LLM `gpt-5.5` (`reasoning_effort=none`), TTS
+  `gpt-realtime-2.1-mini`, embedding (bonus A) `text-embedding-3-small`.
+- Cài đặt và chạy: `python -m pip install -e ".[dev]"`, `voice-agent check --online`,
+  `voice-agent run`, mở <http://localhost:7860/client>, dùng tai nghe.
+- Cấu hình chốt: `.env.example` + `LLM_MODEL=gpt-5.5`, `LLM_REASONING_EFFORT=none`,
+  `IDLE_TIMEOUT_SECS=15` (thay đổi sau tuning ghi ở mục 4).
+- Kiểm tra offline: `ruff check . && pytest -q` (91 test), `voice-agent eval` (96%, 26/27).
+- Mạng khi đo latency: TODO (loại kết nối, tốc độ); server chạy local trên cùng máy.
+
+## 7. Bài nâng cao
+
+### C. Đo latency tự động
+
+- [`latency.py`](src/voice_agent/latency.py): `LatencyTracker` ghép mỗi lần bot bắt đầu nói với
+  lần người dùng ngừng nói gần nhất; `summarize` tính trung bình, p90 (nearest-rank), max.
+- [`latency_observer.py`](src/voice_agent/latency_observer.py): observer Pipecat, ghi dòng
+  `{"role": "latency", "latency_s": ...}` vào transcript mỗi lượt.
+- Lệnh `voice-agent latency <file hoặc mẫu *>` in `Số lượt | Trung bình | p90 | Max`, tự mở rộng
+  dấu `*` vì PowerShell không làm việc đó.
+- **Khác với gợi ý trong `docs/advanced/`:** mốc "ngừng nói" lấy từ
+  `VADUserStoppedSpeakingFrame` (thời điểm = `timestamp - stop_secs`), không lấy
+  `UserStoppedSpeakingFrame`. Trong Pipecat 1.18, `UserStoppedSpeakingFrame` chỉ phát khi lượt
+  nói đã kết thúc, sau cả thời gian chờ VAD và smart-turn, nên sẽ giấu phần chờ đó và đổi
+  `VAD_STOP_SECS` không thấy khác biệt. Cách đo này đúng với định nghĩa ở mục 4.
+- Bỏ qua lượt bot nói mà không có người dùng nói trước (câu chào); hai lần ngừng nói liên tiếp
+  thì lấy lần cuối. Test: [`tests/test_latency.py`](tests/test_latency.py) (13 test).
+
+### A. Retrieval bằng embedding
+
+- [`embedding.py`](src/voice_agent/embedding.py): `EmbeddingKnowledgeBase` giữ nguyên interface
+  `search(query, top_k, min_score)`; chọn bằng `KB_BACKEND=embedding`, model `KB_EMBED_MODEL`.
+- Vector của các mục KB được cache ra `knowledge/faq.embeddings.json` (gitignore), chỉ embed lại
+  mục đổi nội dung hoặc khi đổi model. API lỗi (mất mạng, 401, 429) thì quay về tìm từ khoá;
+  client đặt timeout 5 s, thử lại 1 lần.
+- Kết quả trên cùng 27 câu eval: keyword 96% so với embedding 81% (ngưỡng 0.35–0.40) và 74%
+  (0.45). Không chọn embedding cho cấu hình chốt; phân tích ở `docs/EVALUATION.md` mục 5.
+- Test: [`tests/test_embedding.py`](tests/test_embedding.py) (9 test, embedder giả, không gọi mạng).
+
+### D. Xử lý im lặng và kết thúc hội thoại
+
+- [`idle.py`](src/voice_agent/idle.py): `IdlePolicy` lần im lặng đầu trả `PROMPT`, các lần sau
+  trả `GOODBYE`; người dùng nói lại thì `reset()`.
+- [`bot.py`](src/voice_agent/bot.py) dùng `user_idle_timeout` và event `on_user_turn_idle` của
+  user aggregator. Bộ đếm chạy từ lúc bot nói xong; câu chào kết thúc gửi kèm `EndFrame` để bot
+  nói hết rồi mới đóng phiên.
+- Bật bằng `IDLE_TIMEOUT_SECS` (0 = tắt, nếu bật thì 5–600). Test:
+  [`tests/test_idle.py`](tests/test_idle.py) và `test_idle_timeout_range`.

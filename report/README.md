@@ -2,9 +2,10 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên và MSSV (hoặc tên nhóm): Đoàn Sỹ Hưng - 2A202603990
+- Lớp (L3A / L3B): L3B
+- Domain đã chọn: Trợ lý Thủ tục Cư trú & VNeID (đăng ký tạm trú, thường trú, thẻ Căn cước,
+  tài khoản VNeID, Cổng Dịch vụ công)
 
 ## Video demo
 
@@ -17,6 +18,12 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
+| Claude Code (Anthropic) | Lập kế hoạch làm bài và bonus theo checkpoint |
+| Claude Code (Anthropic) | Tra cứu nguồn (Luật Cư trú 2020, Luật Căn cước 2023, Cổng Dịch vụ công, bài hướng dẫn VNeID) và soạn `knowledge/faq.md`; tôi đối chiếu lại với văn bản gốc, tự dán nguyên văn Điều 21, 22 Luật Cư trú |
+| Claude Code (Anthropic) | Soạn `eval/questions.json` và chỉnh heading KB để tăng retrieval accuracy |
+| Claude Code (Anthropic) | Code và test: hỗ trợ model gpt-5.x (`max_completion_tokens`, `LLM_REASONING_EFFORT`), bonus C (đo latency), A (embedding), D (xử lý im lặng) |
+| Claude Code (Anthropic) | Soạn khung và các phần mô tả của `ARCHITECTURE.md`, `docs/EVALUATION.md`, `README.md` |
 
-Không dùng AI thì ghi "Không sử dụng".
+Số liệu latency, kết quả hỏi bằng giọng nói, transcript và video do tôi tự đo và tự quay. Số đo
+retrieval offline và so sánh keyword / embedding lấy từ output thật của `voice-agent eval`
+(lưu tại `docs/measurements/`).
